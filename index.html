@@ -2808,6 +2808,9 @@ input:disabled{opacity:.65}
 .qrchip{display:inline-flex;align-items:center;gap:6px;font-size:.84rem;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:0 10px;min-height:36px;background:var(--panel);cursor:pointer;white-space:nowrap}
 .qrchip input{width:auto;margin:0;accent-color:var(--ui-accent)}
 .qrshape svg{width:16px;height:16px;vertical-align:-3px;margin-inline-end:6px;fill:currentColor}
+body.wiz #wzDocSlot .blankbar{grid-column:1/-1}
+.blankbar{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding-top:6px}
+.blankbar small{color:var(--muted);font-size:.8rem}
 .qrpick{display:grid;gap:4px;margin-bottom:10px}
 .qrpick .hint{margin:0}
 .whochip{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--panel)}
@@ -3055,6 +3058,15 @@ table.ctab.grid3 thead th{background:var(--solid);color:var(--on-acc);text-align
 .cb.on{background:var(--solid);box-shadow:inset 0 0 0 .45mm #fff}
 .cbx{white-space:nowrap;margin-inline-end:2.6mm}
 .blank{display:inline-block;border-bottom:.25mm dotted var(--ink-soft);min-width:22mm;height:1em;vertical-align:baseline}
+.paper.blankf .fillv{display:block;min-width:0;width:100%;height:1.35em;border-bottom:.3mm dotted #000}
+.paper.blankf .words .fillv{height:1.6em}
+.paper.blankf .amtbox .big{display:flex;align-items:flex-end;gap:3mm}
+.paper.blankf .amtbox .fillv.amt{flex:1;height:1.4em}
+.paper.blankf .tg.grand .fillv{border-bottom-color:currentColor}
+.paper.blankf .badge.kinds{background:none;border:0;padding:0;color:var(--ink);font-weight:500}
+.paper.blankf .cbx{margin-inline-end:3mm;white-space:nowrap}
+.paper.blankf tr.blankrow td{height:8mm;border-bottom:.25mm solid var(--rule)}
+.paper.blankf table.stT tr.blankrow td{height:7.5mm}
 .fv{font-weight:600}
 .sep{color:var(--ink-soft);margin-inline:1.6mm}
 .ctT .lead{font-size:max(calc(8.6pt*var(--fs,1)),var(--fmin,0pt));line-height:1.65;margin:1.6mm 0 0}
@@ -3235,6 +3247,7 @@ table.ctab.grid3 thead th{background:var(--solid);color:var(--on-acc);text-align
     <label><input type="radio" name="doc" id="doc-letter" value="letter"><b>رسالة رسمية</b><small>Official Letter</small></label>
     <label><input type="radio" name="doc" id="doc-purchase" value="purchase"><b>سند شراء مركبة</b><small>Purchase Receipt</small></label>
     <label><input type="radio" name="doc" id="doc-statement" value="statement"><b>كشف حساب</b><small>Statement</small></label>
+    <div class="blankbar"><button id="blankBtn" class="btn sm" type="button">🖊 طباعة نموذج فارغ للتعبئة اليدوية</button><small>يطبع المستند المختار فاضي بترويسة الشركة، وما ينحفظ ولا ياخذ رقم.</small></div>
   </div>
 
   <div id="pdfHintTop" class="banner info docs-only" hidden>
@@ -4686,18 +4699,43 @@ function reissueDoc(){
 }
 document.getElementById('lockReissue').addEventListener('click',reissueDoc);
 // a pen-and-paper contract: same template for the chosen kind, seller filled in, everything else left blank
-function blankContract(kind){
+function blankContract(kind){return blankDoc('contract',kind)}
+// a pen-and-paper copy of any document: the seller's header, wording and layout stay, every value becomes a line to write on
+function blankDoc(doc,kind){
   const keep=S,b=JSON.parse(JSON.stringify(S,(k,v)=>k==='company'?undefined:v));
-  b.company=keep.company;b.sellers=keep.sellers;b.doc='contract';b.lang='ar';
+  b.company=keep.company;b.sellers=keep.sellers;b.doc=doc;if(doc==='contract')b.lang='ar';
   b.client={type:'individual',name:'',nameEn:'',cr:'',idNo:'',address:'',vat:'',phone:''};
   b.veh=Object.assign(emptyVeh(kind||ctKind()),{kind:kind||ctKind()});b.vehOn=true;
   b.items=[];b.discount=0;b.advance=0;b.trade={on:false,value:0};b.plan={type:'none'};b.payments=[];b.rc=Object.assign({},b.rc,{amount:0});
-  b.nums=Object.assign({},b.nums,{contract:''});b.date='';b.seal='none';b.locked={};b.cancelled={};b.drive={};b.qrOn=false;
+  b.nums=Object.assign({},b.nums,{[doc]:''});b.date='';b.due='';b.validUntil='';b.seal='none';b.locked={};b.cancelled={};b.drive={};b.qrOn=false;b.csig='';b.ref='';
+  b.vehOn=true;b.client.type='individual';b.time='';b.nums=Object.fromEntries(Object.keys(b.nums).map(k=>[k,'']));
+  b.pv=Object.assign({},b.pv,{amount:0,refNo:'',bankName:'',payee:'',payeeId:'',purpose:'',notes:''});
+  b.pu=Object.assign({},b.pu,{amount:0,refNo:'',bankName:'',notes:''});
+  b.rc=Object.assign({},b.rc,{amount:0,refNo:'',bankName:'',chqDate:'',purpose:'',totalPrice:0,prevPaid:0,notes:''});
+  b.dl=Object.assign({},b.dl,{odo:'',fuel:'',by:'',checks:(b.dl.checks||[]).map(()=>0),extra:'',notes:'',photos:[]});
+  b.lt=Object.assign({},b.lt,{org:'',text:'',rep:'',repId:''});
   const ct=b.ct;Object.keys(ct).forEach(k=>{if(typeof ct[k]==='string'&&k!=='clausesAr'&&k!=='clausesEn')ct[k]='';if(typeof ct[k]==='number')ct[k]=0});
   ct.svc={};['new','used','truck','trailer'].forEach(k=>{ct.svc[k]=Object.fromEntries(Object.keys(SVC_DEF[k]).map(f=>[f,Array.isArray(SVC_DEF[k][f])?[]:'']))});
   BLANKF=true;S=b;render();
   return ()=>{BLANKF=false;S=keep;render()};
 }
+const BLANK_V=/^(—|-|−|0([.,]0+)?|ر\.ع\.|OMR|0([.,]0+)?\s*(ر\.ع\.|OMR)|(ر\.ع\.|OMR)\s*0([.,]0+)?|%|0%|0\s*%|\s*)$/;
+function blankify(){
+  const ln='<span class="blank fillv"></span>';
+  paper.classList.add('blankf');
+  paper.querySelectorAll('.v,.fv,td.n,td.desc,td.c,.tg .v').forEach(el=>{if(el.closest('.mast,.co-line,.bottom,.qr'))return;if(BLANK_V.test(el.textContent.trim()))el.innerHTML=ln});
+  paper.querySelectorAll('.amtbox .big').forEach(b=>{const c=b.querySelector('.c');b.innerHTML='<span class="blank fillv amt"></span>'+(c?c.outerHTML:'')});
+  paper.querySelectorAll('.words').forEach(w=>{const l=w.querySelector('.lbl');w.innerHTML=(l?l.outerHTML:'')+ln});
+  paper.querySelectorAll('table.items,table.stT').forEach(t=>{const tb=t.tBodies[0],cols=t.tHead?t.tHead.rows[0].cells.length:0;if(!tb||!cols)return;
+    let h='';for(let i=0;i<(t.classList.contains('stT')?10:paper.querySelector('.vbox')?3:5);i++)h+='<tr class="blankrow">'+Array.from({length:cols},()=>'<td></td>').join('')+'</tr>';tb.innerHTML=h});
+}
+async function printBlank(doc){
+  if(phonePdf()){const undo=blankDoc(doc);try{await makePhonePdf()}finally{undo()}return}
+  const undo=blankDoc(doc);const D=DOCS[doc]||{};const done=()=>{window.removeEventListener('afterprint',done);undo()};
+  window.addEventListener('afterprint',done);const t0=document.title;document.title=(D.ar||'مستند')+'-نموذج-فارغ';window.print();setTimeout(()=>{document.title=t0},500);
+}
+document.getElementById('blankBtn').addEventListener('click',()=>printBlank(S.doc==='transfer'?'letter':S.doc));
+window.__sigmaBlank=(d)=>blankDoc(d);
 document.getElementById('ctBlank').addEventListener('click',()=>{
   const undo=blankContract();const done=()=>{window.removeEventListener('afterprint',done);undo()};
   window.addEventListener('afterprint',done);const t0=document.title;document.title='عقد-فارغ-'+(KIND_CT[ctKind()]||{}).t;window.print();setTimeout(()=>{document.title=t0},500);
@@ -4876,6 +4914,7 @@ function clientBlock(){
   if(S.doc==='payment'&&S.pv.payee){
     return '<div class="info party">'+capL(D.partyAr,D.partyEn)+'<div class="kv c last0">'+row('name',T(S.pv.payee),'name')+(S.pv.payeeId?rowL('رقم البطاقة / السجل','ID / CR No.',N(S.pv.payeeId)):'')+'</div></div>';
   }
+  if(BLANKF)return '<div class="info party">'+capL(D.partyAr,D.partyEn)+'<div class="kv c last0">'+row('name','—','name')+rowL('رقم البطاقة / السجل','ID / CR No.','—')+row('phone','—')+row('address','—')+'</div></div>';
   const cl=S.client,isInd=cl.type==='individual';
   const rows=[
     (cl.name||cl.nameEn)?row('name',nameHtml(cl),'name'):'',
@@ -4893,8 +4932,9 @@ function metaBlock(){
   r+=(S.doc==='delivery'&&S.time)?rowL('التاريخ والوقت','Date & Time',N(fmtDate(S.date)+'  '+S.time)):row('date',N(fmtDate(S.date)));
   if(S.doc==='invoice')r+=row('due',N(fmtDate(S.due)));
   if(S.doc==='quote'&&S.validUntil){const vd=validDaysOf();r+=row('valid',N(fmtDate(S.validUntil))+(vd>0?' <small class="vdays">('+daysAr(vd)+(S.lang==='ar'?'':' · '+vd+' day'+(vd>1?'s':''))+')</small>':''))}
-  const rf=eff().ref;if(['receipt','payment','delivery'].includes(S.doc)&&rf)r+=row('ref',N(rf));
-  if(S.doc==='delivery'&&(S.dl.odo||S.dl.fuel)){
+  const rf=eff().ref;if(['receipt','payment','delivery'].includes(S.doc)&&(rf||BLANKF))r+=row('ref',N(rf||'—'));
+  if(S.doc==='delivery'&&BLANKF)r+=rowL('العداد / الوقود','Odometer / Fuel','—');
+  else if(S.doc==='delivery'&&(S.dl.odo||S.dl.fuel)){
     const parts=[S.dl.odo?N(S.dl.odo+' km'):'',S.dl.fuel?T(S.dl.fuel):''].filter(Boolean).join(' · ');
     r+=rowL('العداد / الوقود','Odometer / Fuel',parts)}
   return '<div class="info meta">'+capL(D.capAr,D.capEn)+'<div class="kv c last0">'+r+'</div></div>';
@@ -4903,6 +4943,10 @@ function vehFields(){const v=S.veh;return VF.filter(f=>f.kinds.includes(v.kind))
 const COMPACT=['truckType','trlType','make','model','year','color','vin','plate'];
 function vehicleBlock(compact,extraRows){
   const v=S.veh,fs=vehFields().filter(f=>!compact||COMPACT.includes(f.k));
+  if(BLANKF){const bf=VF.filter(f=>['make','model','year','color','vin','plate'].includes(f.k)).filter((f,i,a)=>a.findIndex(x=>x.k===f.k)===i);
+    const cellB=f=>rowL(f.ar,f.en,'—'),h=Math.ceil(bf.length/2);
+    const kinds='<span class="badge kinds">'+ALL.map(k=>cb(false,S.lang==='en'?KIND[k].en:KIND[k].ar)).join(' ')+'</span>';
+    return '<section class="vbox blk">'+cap('vehicle',kinds)+'<div class="vgrid"><div class="kv c">'+bf.slice(0,h).map(cellB).join('')+'</div><div class="kv c">'+bf.slice(h).map(cellB).join('')+'</div></div>'+(extraRows||'')+'</section>'}
   const short=fs.filter(f=>!f.ml&&!f.wide&&String(v[f.k]||'').trim());
   const longs=fs.filter(f=>(f.ml||f.wide)&&String(v[f.k]||'').trim());
   if(!short.length&&!longs.length)return '';
@@ -4951,7 +4995,7 @@ function bodyInvoice(){
 function bodyReceipt(){
   const rc=S.rc,amt=Number(rc.amount)||0,m=METHOD[rc.method]||METHOD.cash;
   const c=CUR[S.currency]||CUR.OMR;
-  let method=T(one(m.ar,m.en));
+  let method=BLANKF?methodBlank():T(one(m.ar,m.en));
   const E=eff();
   let rows=rowL(L.rcFor.ar,L.rcFor.en,E.purpose?ML(E.purpose):'—')+rowL(L.rcMethod.ar,L.rcMethod.en,method);
   if(rc.method!=='cash'&&rc.refNo){const r=REFL[rc.method];rows+=rowL(r.ar,r.en,N(rc.refNo))}
@@ -4998,7 +5042,7 @@ function amountBox(lab,amt){
 }
 function bodyPayment(){
   const pv=S.pv,amt=Number(pv.amount)||0,m=METHOD[pv.method]||METHOD.cash;
-  let rows=rowL(L.rcFor.ar,L.rcFor.en,pv.purpose?ML(pv.purpose):'—')+rowL(L.rcMethod.ar,L.rcMethod.en,T(one(m.ar,m.en)));
+  let rows=rowL(L.rcFor.ar,L.rcFor.en,pv.purpose?ML(pv.purpose):'—')+rowL(L.rcMethod.ar,L.rcMethod.en,BLANKF?methodBlank():T(one(m.ar,m.en)));
   if(pv.method!=='cash'&&pv.refNo){const r=REFL[pv.method];rows+=rowL(r.ar,r.en,N(pv.refNo))}
   if((pv.method==='cheque'||pv.method==='transfer')&&pv.bankName)rows+=rowL('البنك','Bank',T(pv.bankName));
   const payee=pv.payee||S.client.name;
@@ -5083,6 +5127,7 @@ function ctKind(){return KIND_CT[S.veh.kind]?S.veh.kind:'new'}
 function ctSvc(){const k=ctKind();S.ct.svc[k]=Object.assign({},SVC_DEF[k],S.ct.svc[k]||{});return S.ct.svc[k]}
 function ctClauses(){const k=ctKind(),c=S.ct.clauses[k];return (c&&c.trim())?c:CT_CL[k].join('\n')}
 let BLANKF=false;
+function methodBlank(){return Object.values(METHOD).map(m=>cb(false,S.lang==='bi'?m.ar+' / '+m.en:one(m.ar,m.en))).join(' ')}
 function cb(on,label){return '<span class="cbx"><i class="cb'+(on&&!BLANKF?' on':'')+'"></i>'+esc(label)+'</span>'}
 function B(v,w){v=v==null?'':String(v).trim();if(BLANKF&&(/صفر/.test(v)||v==='—'))v='';return v?'<b class="fv"><bdi>'+esc(v)+'</bdi></b>':'<span class="blank"'+(w?' style="min-width:'+w+'mm"':'')+'></span>'}
 function BN(v,w){v=v==null?'':String(v).trim();if(BLANKF&&/^[−—\-0.,\s]+$/.test(v))v='';return v?'<b class="fv num">'+esc(v)+'</b>':'<span class="blank"'+(w?' style="min-width:'+w+'mm"':'')+'></span>'}
@@ -5232,7 +5277,7 @@ function bodyLetter(){
 }
 function bodyPurchase(){
   const pu=S.pu,amt=Number(pu.amount)||0,m=METHOD[pu.method]||METHOD.cash,cl=S.client;
-  let rows=rowL(L.rcMethod.ar,L.rcMethod.en,T(one(m.ar,m.en)));
+  let rows=rowL(L.rcMethod.ar,L.rcMethod.en,BLANKF?methodBlank():T(one(m.ar,m.en)));
   if(pu.method!=='cash'&&pu.refNo){const r=REFL[pu.method];rows+=rowL(r.ar,r.en,N(pu.refNo))}
   if(pu.method!=='cash'&&pu.bankName)rows+=rowL('البنك','Bank',T(pu.bankName));
   const ack=(S.lang!=='en'&&pu.ackAr?'<div><bdi>'+esc(pu.ackAr)+'</bdi></div>':'')+(S.lang!=='ar'&&pu.ackEn?'<div class="en">'+esc(pu.ackEn)+'</div>':'');
@@ -5265,6 +5310,9 @@ function stmtData(c){
 }
 function bodyStatement(){
   const st=stmtData(S.client),cu=(CUR[S.currency]||CUR.OMR),one2=(a,b)=>one(a,b);
+  if(BLANKF)return '<section class="blk"><table class="stT"><thead><tr><th>'+one2('التاريخ','Date')+'</th><th>'+one2('رقم المستند','Doc No.')+'</th><th>'+one2('البيان','Description')+'</th><th>'+one2('مدين','Debit')+'</th><th>'+one2('دائن','Credit')+'</th><th>'+one2('الرصيد','Balance')+'</th></tr></thead><tbody><tr><td></td></tr></tbody>'+
+      '<tfoot><tr><td colspan="3">'+one2('الإجمالي','Total')+'</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr></tfoot></table></section>'+amountBox('stBal',0)+
+      sigs([{k:'sigTr',sign:1,stamp:1,who:T(S.lang==='en'?(S.company.nameEn||S.company.nameAr):(S.company.nameAr||S.company.nameEn))}],true);
   if(!st)return '<section class="box blk"><p>'+one2('اختر العميل من «البحث في العملاء السابقين» في قسم بيانات العميل ليظهر كشف حسابه.','Pick the customer from the customer search to build the statement.')+'</p></section>';
   const td=todayISO();
   const th='<tr><th>'+one2('التاريخ','Date')+'</th><th>'+one2('رقم المستند','Doc No.')+'</th><th>'+one2('البيان','Description')+'</th><th>'+one2('مدين','Debit')+'</th><th>'+one2('دائن','Credit')+'</th><th>'+one2('الرصيد','Balance')+'</th></tr>';
@@ -5419,7 +5467,7 @@ window.__qrReady=qrReady;window.__sp=sharePayload;window.__pk=packPayload;window
 const paper=document.getElementById('paper');
 function render(){
   const keepLang=S.lang;if(S.doc==='contract'||S.doc==='transfer'||S.doc==='letter')S.lang='ar';
-  try{renderInner()}finally{S.lang=keepLang}
+  try{renderInner();if(BLANKF)blankify()}finally{S.lang=keepLang}
   fitNames();paginate();syncLetterEd();renderClientHist();applyLock();try{wzPaint()}catch(e){}
   const dg=document.getElementById('dlPhGrid');if(dg&&S.doc==='delivery'){const h=phGridHtml((S.dl.photos||[]).slice(0,4),true);if(dg.innerHTML!==h)dg.innerHTML=h}
   const sl=document.querySelector('#sellerSeg input:checked');if(sl&&sl.parentNode.lastChild.nodeValue!==sellerLabel(S.seller))sl.parentNode.lastChild.nodeValue=sellerLabel(S.seller);
