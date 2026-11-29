@@ -2414,6 +2414,59 @@ body.wiz .editor details.wz-solo>.fields{padding-top:14px}
 .paper .vdays{font-size:.85em;font-weight:500;opacity:.8;margin-inline-start:2px}
 #aiBox>summary{color:var(--ui-accent);font-weight:600}
 body.wiz #aiBox:not(.wz-off){border:1.5px dashed var(--ui-accent);border-radius:12px;margin:10px 12px}
+
+/* ===== document designs per seller ===== */
+.paper{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* bold: dark full-width band with diagonal red strokes, the seller's mark as a watermark, dark footer band */
+.paper.tpl-bold:not(.lh){padding-top:0!important;padding-bottom:0!important;overflow:hidden}
+.paper.tpl-bold:not(.lh):not(:has(>.bottom)){padding-bottom:9mm!important}
+.paper.tpl-bold:not(.lh)::before{content:attr(data-mark);position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);font-size:150mm;font-weight:700;line-height:1;color:var(--acc);opacity:.03;pointer-events:none;z-index:0}
+.paper.tpl-bold:not(.lh)>*:not(.qr):not(.void){position:relative;z-index:1}
+.paper.tpl-bold:not(.lh) .mast{margin:0 -14mm;padding:6mm 14mm 5.5mm;min-height:36mm;background:var(--solid);color:#fff;display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:4.5mm;row-gap:.4mm;align-items:center;text-align:start;overflow:hidden;position:relative;z-index:1}
+.paper.tpl-bold:not(.lh):has(>.qr) .mast{padding-inline-end:45mm}
+.paper.tpl-bold:not(.lh) .mast::before{content:'';position:absolute;left:-12mm;bottom:-9mm;width:80mm;height:2.8mm;background:var(--acc);transform:rotate(-22deg);transform-origin:left center;z-index:-1}
+.paper.tpl-bold:not(.lh) .mast::after{content:'';position:absolute;left:-4mm;bottom:-11mm;width:70mm;height:.8mm;background:var(--acc);opacity:.7;transform:rotate(-22deg);transform-origin:left center;z-index:-1}
+.paper.tpl-bold:not(.lh) .mast>img,.paper.tpl-bold:not(.lh) .mast>.logo-ph{grid-column:1;grid-row:1/span 3;margin:0}
+.paper.tpl-bold:not(.lh) .mast>img{max-height:16mm;max-width:40mm;background:#fff;border-radius:2.5mm;padding:1.4mm}
+.paper.tpl-bold:not(.lh) .logo-ph{width:16mm;height:16mm;border-radius:4mm;background:var(--acc);color:#fff;font-size:24pt;border-bottom:0}
+.paper.tpl-bold:not(.lh) .co-name{grid-column:2;color:#fff;font-size:18pt;line-height:1.2;white-space:nowrap}
+.paper.tpl-bold:not(.lh) .co-name-en{grid-column:2;color:#d9d9de;letter-spacing:.24em}
+.paper.tpl-bold:not(.lh) .co-line{grid-column:3;max-width:78mm;justify-content:flex-end;gap:0 3mm;color:#cfcfd4;line-height:1.55;text-align:end}
+.paper.tpl-bold:not(.lh) .co-line .v{color:#fff}
+.paper.tpl-bold:not(.lh) .rule,.paper.tpl-bold:not(.lh) .rule2{display:none}
+.paper.tpl-bold .title-blk{text-align:start;margin-top:5.5mm}
+.paper.tpl-bold .inv-title{font-size:23pt;line-height:1.1}
+.paper.tpl-bold .inv-title-en{padding-inline-start:0;letter-spacing:.42em}
+.paper[dir=rtl].tpl-bold .inv-title-en,.paper[dir=rtl].tpl-min .inv-title-en{text-align:right}
+.paper.tpl-bold .info{background:#f4f4f5;border-radius:3mm;border-top:1.1mm solid var(--acc);padding-top:2.8mm}
+.paper.tpl-bold .info.meta{border-top-color:var(--solid)}
+.paper.tpl-bold table.items thead th:first-child{border-start-start-radius:2.5mm;border-end-start-radius:2.5mm}
+.paper.tpl-bold table.items thead th:last-child{border-start-end-radius:2.5mm;border-end-end-radius:2.5mm}
+.paper.tpl-bold table.items tbody tr:nth-child(even) td{background:none}
+.paper.tpl-bold .tg.grand{background:var(--acc);border-inline-start:0;border-radius:2.5mm}
+.paper.tpl-bold:not(.lh) .bottom{margin:5mm -14mm 0;padding:4.2mm 14mm;background:var(--solid);color:#fff;border-top:0;overflow:hidden;text-align:start;isolation:isolate}
+.paper.tpl-bold:not(.lh) .bottom::before{content:'';position:absolute;top:0;bottom:0;left:-12mm;width:62mm;background:var(--acc);transform:skewX(28deg);z-index:-1}
+.paper.tpl-bold:not(.lh) .qr{top:5mm;background:#fff;border-radius:2.5mm;padding:1.2mm 1.2mm .6mm;width:auto}
+/* minimal modern: a side bar in the seller's colour, a large plain title, hairlines instead of fills */
+.paper.tpl-min:not(.lh){border-inline-start:4.5mm solid var(--acc);padding-inline-start:12mm}
+.paper.tpl-min:not(.lh) .mast{align-items:flex-start;text-align:start}
+.paper.tpl-min:not(.lh) .co-line{justify-content:flex-start}
+.paper.tpl-min:not(.lh):has(>.qr) .mast{padding-inline-end:36mm}
+.paper.tpl-min .logo-ph{border-radius:50%;background:var(--acc);border-bottom:0}
+.paper.tpl-min:not(.lh) .rule{border-top:.3mm solid var(--ink);margin-top:4mm}
+.paper.tpl-min:not(.lh) .rule2{display:none}
+.paper.tpl-min .title-blk{text-align:start;margin-top:5mm}
+.paper.tpl-min .inv-title{font-size:30pt;font-weight:800;color:var(--ink);letter-spacing:-.01em;line-height:1.05}
+.paper.tpl-min .inv-title-en{color:var(--acc);letter-spacing:.55em;padding-inline-start:0;margin-top:1.2mm}
+.paper.tpl-min .info{background:none;border-radius:0;border-top:.3mm solid var(--ink);padding-inline:0}
+.paper.tpl-min .info .kv>*{border-bottom-color:var(--rule)}
+.paper.tpl-min table.items th{background:none;color:var(--ink-soft);border-bottom:.35mm solid var(--ink);font-weight:500}
+.paper.tpl-min table.items tbody tr:nth-child(even) td{background:none}
+.paper.tpl-min .tg.grand{background:none;border-inline-start:0;border-radius:0;border-top:.7mm solid var(--ink);margin-top:3mm}
+.paper.tpl-min .tg.grand>*{color:var(--ink)}
+.paper.tpl-min .tg.grand .v{font-size:max(calc(15pt*var(--fs,1)),var(--fmin,0pt));font-weight:800}
+.paper.tpl-min .badge{background:none;color:var(--acc);border:.25mm solid var(--acc)}
+.paper.tpl-min .bottom{color:var(--ink-soft);font-weight:500;border-top-color:var(--ink)}
 /* editor */
 .editor{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .note{background:var(--warn-bg);color:var(--warn-fg);font-size:.82rem;padding:10px 16px;line-height:1.6}
@@ -3294,6 +3347,13 @@ table.ctab.grid3 thead th{background:var(--solid);color:var(--on-acc);text-align
             <label class="f" data-docs="invoice quote contract">نسبة الضريبة %
               <input id="vatRate" type="number" step="any" min="0" data-bind="vatRate" data-num>
             </label>
+          </div>
+          <div class="f">تصميم المستندات لهذا البائع
+            <div class="seg" role="radiogroup" id="tplSeg">
+              <label><input type="radio" name="tpl" value="bold">الجريء</label>
+              <label><input type="radio" name="tpl" value="min">البسيط الحديث</label>
+              <label><input type="radio" name="tpl" value="classic">الكلاسيكي</label>
+            </div>
           </div>
           <div class="f">الألوان
             <div class="swatches" id="swatches"></div>
@@ -4390,13 +4450,13 @@ if(!S){S=demo();FIRST_RUN=true}
 // Sigma's real account for this device's builds; the public phone build blanks it and gets it through sync instead
 const SIGMA_BANK='';
 const SIGMA_BANK_V1='';
-const SELLER_KEEP=['bank','thanks','lhMode','theme','seal'];
+const SELLER_KEEP=['bank','thanks','lhMode','theme','seal','tpl'];
 // what belongs to the seller travels with the seller: mirrored into the profile on every save, loaded back on switch
 function sellerStore(){const c=S.company;if(!c)return;SELLER_KEEP.forEach(k=>{c[k]=S[k]});if(c.custom)c.mark=String(c.nameEn||c.nameAr||'•').trim().charAt(0)||'•'}
 function sellerLoad(){const c=S.company;if(!c)return;const d=demo();
   S.bank=c.bank!==undefined?c.bank:(S.seller==='sigma'?d.bank:'');
   S.thanks=c.thanks!==undefined?c.thanks:(S.seller==='sigma'?d.thanks:'شكراً لتعاملكم معنا — Thank you for your business');
-  S.lhMode=c.lhMode||'official';if(c.theme!=null)S.theme=c.theme;if(c.seal)S.seal=c.seal}
+  S.lhMode=c.lhMode||'official';if(c.theme!=null)S.theme=c.theme;if(c.seal)S.seal=c.seal;S.tpl=c.tpl||''}
 function blankSeller(){return{legal:'',nameAr:'',nameEn:'',cr:'',vat:'',address:'',phone:'',email:'',ig:'',logo:'',stamp:'',signature:'',letterhead:'',mark:'•',custom:true,theme:0}}
 function sellerLabel(id){const c=S.sellers[id]||{};return c.nameAr||c.nameEn||(id==='agomer'?'AGOMER Trading':'بائع جديد')}
 function migrate(){const d=demo();if(S.doc==='transfer')transferToLetter();
@@ -5321,7 +5381,7 @@ function renderInner(){
   const c=S.company,lang=S.lang,D=DOCS[S.doc],th=THEMES[S.theme]||THEMES[0];
   paper.dir=lang==='en'?'ltr':'rtl';paper.lang=lang==='en'?'en':'ar';
   const lh=lhImg();
-  paper.className='paper mode-'+lang+' doc-'+S.doc+(lh?' lh':'')+' fs'+fszOf();
+  paper.className='paper mode-'+lang+' doc-'+S.doc+(lh?' lh':'')+' fs'+fszOf()+' tpl-'+tplOf();paper.dataset.mark=c.mark||(c.nameEn||c.nameAr||'').trim().charAt(0);
   if(lh!==lhCur){lhCur=lh;let st=document.getElementById('lhStyle');if(!st){st=document.createElement('style');st.id='lhStyle';document.head.appendChild(st)}st.textContent=lh?'.paper.lh{--lh:url("'+lh+'")}':''}
   paper.style.setProperty('--acc',th.acc);paper.style.setProperty('--solid',th.solid);
   paper.style.setProperty('--tint','color-mix(in srgb,'+th.solid+' 5%,#fff)');
@@ -5405,7 +5465,7 @@ function renderItemsEd(){
         '<button class="del" type="button" data-del="'+i+'" aria-label="حذف البند '+(i+1)+'">×</button>'+
       '</div></div>').join('')||'<p class="hint">لا توجد بنود.</p>';
 }
-function fillEditor(){try{clientMark();syncValidDays();vPickRender();syncCsig();renderStaff();ed.querySelectorAll('input[name=fsz]').forEach(r=>r.checked=r.value===fszOf())}catch(e){}
+function fillEditor(){try{ed.querySelectorAll('input[name=tpl]').forEach(r=>r.checked=r.value===tplOf());clientMark();syncValidDays();vPickRender();syncCsig();renderStaff();ed.querySelectorAll('input[name=fsz]').forEach(r=>r.checked=r.value===fszOf())}catch(e){}
   ed.querySelectorAll('[data-bind]').forEach(el=>{const v=getP(el.dataset.bind);el.value=v==null||(el.hasAttribute('data-num')&&Number(v)===0)?'':v;if(el.hasAttribute('data-num')&&!el.placeholder)el.placeholder='0'});
   document.getElementById('docNo').value=S.nums[S.doc]||'';
   document.querySelectorAll('input[name=doc]').forEach(r=>r.checked=r.value===S.doc);
@@ -5521,6 +5581,7 @@ ed.addEventListener('input',e=>{
   else if(el.id==='trOn'){S.trade.on=el.checked;syncPlan()}
   else if(el.name==='plan'){S.plan.type=el.value;syncPlan()}
   else if(el.name==='fsz'){S.fsz=el.value}
+  else if(el.name==='tpl'){S.tpl=el.value;S.company.tpl=el.value}
   else if(el.id==='cancelOn'){S.cancelled[S.doc]=el.checked;document.getElementById('cancelWhyWrap').hidden=!el.checked}
   else if(el.id==='cancelWhy'){S.cancelWhy[S.doc]=el.value}
   else if(el.name==='pvm'){S.pv.method=el.value}
@@ -5876,6 +5937,8 @@ function catLinks(){const on=lsGet('sigma-cat-on')==='1'&&!!APP_URL,a=document.g
 let catT=null;function catAuto(){if(lsGet('sigma-cat-on')!=='1'||!syncOn())return;clearTimeout(catT);catT=setTimeout(()=>publishCatalog(true),8000)}
 document.getElementById('catPub').addEventListener('click',()=>publishCatalog(false));
 document.getElementById('catPrice').addEventListener('change',e=>{S.catPrice=e.target.checked;save();catAuto()});
+// each seller has its own document design: Sigma the bold one, the others the modern minimal one unless chosen otherwise
+function tplOf(){const t=S.tpl||(S.seller==='sigma'?'bold':'min');return /^(bold|min|classic)$/.test(t)?t:'classic'}
 function fszOf(){const v=String(S.fsz||'2');return /^[123]$/.test(v)?v:'2'}
 const CL_OWN=['nameEn','idNo','cr','phone','address','vat'];
 const CL_IN={nameEn:'clNameEn',idNo:'clId',cr:'clCr',phone:'clPhone',address:'clAddr',vat:'clVat'};
