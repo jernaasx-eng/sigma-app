@@ -4523,10 +4523,10 @@ function sellerStore(){const c=S.company;if(!c)return;SELLER_KEEP.forEach(k=>{c[
 function sellerLoad(){const c=S.company;if(!c)return;const d=demo();
   S.bank=c.bank!==undefined?c.bank:(S.seller==='sigma'?d.bank:'');
   S.thanks=c.thanks!==undefined?c.thanks:(S.seller==='sigma'?d.thanks:'شكراً لتعاملكم معنا — Thank you for your business');
-  S.lhMode=c.lhMode||'official';if(c.theme!=null)S.theme=c.theme;if(c.seal)S.seal=c.seal;S.tpl=c.tpl||'';S.prn=c.prn||''}
+  S.lhMode=c.lhMode||'official';if(c.theme!=null)S.theme=c.theme;if(c.seal)S.seal=c.seal;if(S.seller==='sigma'&&!c.tplV2){c.tplV2=1;if(c.tpl==='bold')c.tpl='';if(c.prn==='bw')c.prn=''}S.tpl=c.tpl||'';S.prn=c.prn||''}
 function blankSeller(){return{legal:'',nameAr:'',nameEn:'',cr:'',vat:'',address:'',phone:'',email:'',ig:'',logo:'',stamp:'',signature:'',letterhead:'',mark:'•',custom:true,theme:0}}
 function sellerLabel(id){const c=S.sellers[id]||{};return c.nameAr||c.nameEn||(id==='agomer'?'AGOMER Trading':'بائع جديد')}
-function migrate(){const d=demo();if(S.doc==='transfer')transferToLetter();
+function migrate(){const d=demo();if(S.doc==='transfer')transferToLetter();try{const sg=S.sellers&&S.sellers.sigma;if(sg&&!sg.tplV2){sg.tplV2=1;if(sg.tpl==='bold')sg.tpl='';if(sg.prn==='bw')sg.prn='';if(S.seller==='sigma'){S.tpl=sg.tpl||'';S.prn=sg.prn||''}}}catch(e){}
   for(const k of Object.keys(d))if(S[k]===undefined)S[k]=d[k];
   if(!S.sellers||typeof S.sellers!=='object')S.sellers={sigma:Object.assign(sigma(),S.company||{}),agomer:agomer()};
   S.sellers.sigma=Object.assign(sigma(),S.sellers.sigma||{});if(!S.sellers.sigma.cr)S.sellers.sigma.cr='1320978';
@@ -6006,8 +6006,8 @@ let catT=null;function catAuto(){if(lsGet('sigma-cat-on')!=='1'||!syncOn())retur
 document.getElementById('catPub').addEventListener('click',()=>publishCatalog(false));
 document.getElementById('catPrice').addEventListener('change',e=>{S.catPrice=e.target.checked;save();catAuto()});
 // each seller has its own document design: Sigma the bold one, the others the modern minimal one unless chosen otherwise
-function prnOf(){return S.prn==='color'?'color':'bw'}
-function tplOf(){const t=S.tpl||(S.seller==='sigma'?'bold':'min');return /^(bold|min|classic)$/.test(t)?t:'classic'}
+function prnOf(){return S.prn==='bw'?'bw':'color'}
+function tplOf(){const t=S.tpl||(S.seller==='sigma'?'classic':'min');return /^(bold|min|classic)$/.test(t)?t:'classic'}
 function fszOf(){const v=String(S.fsz||'2');return /^[123]$/.test(v)?v:'2'}
 const CL_OWN=['nameEn','idNo','cr','phone','address','vat'];
 const CL_IN={nameEn:'clNameEn',idNo:'clId',cr:'clCr',phone:'clPhone',address:'clAddr',vat:'clVat'};
