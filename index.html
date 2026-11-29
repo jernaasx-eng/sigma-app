@@ -2412,6 +2412,8 @@ body.wiz .editor details.wz-solo>.fields{padding-top:14px}
 .wz-check button{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .wz-check.ok{background:none;color:var(--muted);padding:0}
 .paper .vdays{font-size:.85em;font-weight:500;opacity:.8;margin-inline-start:2px}
+#aiBox>summary{color:var(--ui-accent);font-weight:600}
+body.wiz #aiBox:not(.wz-off){border:1.5px dashed var(--ui-accent);border-radius:12px;margin:10px 12px}
 /* editor */
 .editor{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .note{background:var(--warn-bg);color:var(--warn-fg);font-size:.82rem;padding:10px 16px;line-height:1.6}
@@ -3147,8 +3149,8 @@ table.ctab.grid3 thead th{background:var(--solid);color:var(--on-acc);text-align
         <div id="wzDocSlot"></div>
       </div>
 
-      <details open id="aiBox" data-step="doc">
-        <summary>التعبئة التلقائية من مستند</summary>
+      <details open id="aiBox" data-step="auto">
+        <summary>📷 تعبئة تلقائية من صورة البطاقة أو الملكية أو PDF أو نص</summary>
         <div class="fields">
           <p id="aiOff" class="ai-warn" hidden>التعبئة التلقائية غير متاحة هنا. افتح ملف المنشئ على جهازك في Chrome أو Edge وأدخل مفتاح API.</p>
           <div id="apiBox" hidden class="fields" style="padding:0">
@@ -3188,6 +3190,7 @@ table.ctab.grid3 thead th{background:var(--solid);color:var(--on-acc);text-align
               <button id="aiClear" class="btn" type="button">مسح</button>
             </div>
             <p id="aiStatus" class="ai-status" aria-live="polite"></p>
+            <button id="apiEdit" class="linkbtn" type="button" hidden style="justify-self:start">إعدادات مفتاح القراءة (API)</button>
             <div id="aiReview" hidden></div>
           </div>
         </div>
@@ -5899,6 +5902,8 @@ const WZ=[
   {k:'done',t:'المراجعة والإرسال',h:'راجع المستند، ثم احفظه PDF أو أرسله للعميل.'}];
 const WZ_SET={k:'settings',t:'الإعدادات',h:'الصفقات والنسخ الاحتياطي، المندوبون، اللغة والمظهر، وعبارة الختام.'};
 const docbarEl=document.querySelector('.docbar'),docbarHome=document.createComment('docbar');docbarEl.before(docbarHome);
+const aiHome=document.createComment('aibox');document.getElementById('aiBox').before(aiHome);
+document.getElementById('aiBox').addEventListener('change',e=>{if(e.target.name==='aitarget')e.currentTarget.dataset.touched='1'});
 function wzSecs(k){return [...ed.querySelectorAll('details[data-step="'+k+'"]')]}
 function wzShown(k){return k==='doc'||k==='done'||wzSecs(k).some(d=>!d.hidden)}
 function wzList(){return WZ.filter(x=>wzShown(x.k))}
@@ -5943,11 +5948,14 @@ function wzNextDocs(){const el=document.getElementById('wzNextDocs'),L=(NEXT_DOC
 function wzPaint(){
   document.body.classList.toggle('wiz',wzOn);
   const slot=document.getElementById('wzDocSlot');
-  if(!wzOn){ed.querySelectorAll('details.wz-off').forEach(d=>d.classList.remove('wz-off'));if(docbarEl.parentNode===slot)docbarHome.after(docbarEl);slot.hidden=false;document.body.classList.remove('wz-last');document.getElementById('wzMode').textContent='عرض الخطوات (صفحة لكل قسم)';return}
+  if(!wzOn){ed.querySelectorAll('details.wz-off').forEach(d=>d.classList.remove('wz-off'));aiHome.after(document.getElementById('aiBox'));if(docbarEl.parentNode===slot)docbarHome.after(docbarEl);slot.hidden=false;document.body.classList.remove('wz-last');document.getElementById('wzMode').textContent='عرض الخطوات (صفحة لكل قسم)';return}
   document.getElementById('wzMode').textContent='عرض كل الأقسام في صفحة واحدة';
   const L=wzList();if(wzCur!=='settings'&&!L.some(x=>x.k===wzCur))wzCur=(L.find(x=>WZ.findIndex(y=>y.k===x.k)>WZ.findIndex(y=>y.k===wzCur))||L[L.length-1]).k;
   ed.querySelectorAll('details[data-step]').forEach(d=>{d.classList.toggle('wz-off',d.dataset.step!==wzCur);d.classList.remove('wz-solo')});
   {const vis=wzSecs(wzCur).filter(d=>!d.hidden);if(vis.length===1&&wzCur!=='settings'&&wzCur!=='done'){vis[0].classList.add('wz-solo');vis[0].open=true}}
+  {const ab=document.getElementById('aiBox'),here=(wzCur==='client'||wzCur==='veh')&&S.doc!=='letter';
+    ab.classList.toggle('wz-off',!here);
+    if(here){const first=wzSecs(wzCur).find(d=>!d.hidden);if(first&&ab.nextElementSibling!==first)first.before(ab);}}
   if(wzCur==='done'){wzNextDocs();const m=wzMissing(),el=document.getElementById('wzCheck');el.className='wz-check'+(m.length?'':' ok');
     el.innerHTML=m.length?'<b>قبل الإصدار، ناقص:</b>'+m.map(x=>'<button type="button" data-wz="'+x[0]+'">'+esc(x[1])+'</button>').join(' · '):'المستند جاهز. راجعه في المعاينة، ثم احفظه أو أرسله للعميل.'}
   if(docbarEl.parentNode!==slot)slot.appendChild(docbarEl);slot.hidden=wzCur!=='doc';
@@ -6232,8 +6240,10 @@ function syncApiBox(){
   document.getElementById('apiModel').value=lsGet(AMODEL)||'claude-sonnet-5-5';
   document.getElementById('apiDelKey').hidden=!key;document.getElementById('apiTest').hidden=!key;
   document.getElementById('aiOn').hidden=!key;
+  if(apiMode){document.getElementById('apiBox').hidden=!!key&&!apiBoxOpen;const e=document.getElementById('apiEdit');if(e)e.hidden=!key||apiBoxOpen}
   if(key){sampleFn=apiSample;aiLimits=null;apiSample.limits().then(l=>{aiLimits=l.images})}else sampleFn=null;
 }
+let apiBoxOpen=false;
 function enableApiMode(){
   apiMode=true;document.getElementById('aiOff').hidden=true;document.getElementById('apiBox').hidden=false;syncApiBox();
   document.getElementById('apiSaveKey').addEventListener('click',()=>{
@@ -6387,6 +6397,7 @@ aiIn.addEventListener('change',()=>{addFiles(aiIn.files);aiIn.value=''});
 drop.addEventListener('drop',e=>{if(e.dataTransfer&&e.dataTransfer.files)addFiles(e.dataTransfer.files)});
 document.getElementById('aiThumbs').addEventListener('click',e=>{const b=e.target.closest('[data-tdel]');if(!b)return;const f=aiFiles.splice(+b.dataset.tdel,1)[0];if(f&&f.url)URL.revokeObjectURL(f.url);renderThumbs()});
 document.getElementById('aiRun').addEventListener('click',runAI);
+document.getElementById('apiEdit').addEventListener('click',()=>{apiBoxOpen=true;syncApiBox()});
 /* inventory: read a vehicle's documents or photos and open the add form already filled in and classified */
 (function(){
   const btn=document.getElementById('invScan'),inp=document.getElementById('invScanFile'),stEl=document.getElementById('invScanStatus');
@@ -7161,7 +7172,7 @@ if(!FROM_SEED){
   else if(FIRST_RUN){const n=S.nums;newSaleReset();S.nums=n}
 }
 try{applyRole()}catch(e){}
-try{const ab=document.getElementById('aiBox');ab.open=!document.getElementById('aiOn').hidden}catch(e){}
+
 wzCur='doc';fillEditor();render();
 (function(){let v='docs';try{v=localStorage.getItem('sigma-view')||'docs'}catch(e){}setView(['docs','log','inv'].includes(v)?v:'docs')})();
 renderLog();
