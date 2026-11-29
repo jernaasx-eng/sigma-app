@@ -2807,6 +2807,7 @@ input:disabled{opacity:.65}
 .app:not([data-view=log]) #logView,.app:not([data-view=inv]) #invView,.app:not([data-view=users]) #usersView{display:none}
 .qrchip{display:inline-flex;align-items:center;gap:6px;font-size:.84rem;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:0 10px;min-height:36px;background:var(--panel);cursor:pointer;white-space:nowrap}
 .qrchip input{width:auto;margin:0;accent-color:var(--ui-accent)}
+.qrshape svg{width:16px;height:16px;vertical-align:-3px;margin-inline-end:6px;fill:currentColor}
 .qrpick{display:grid;gap:4px;margin-bottom:10px}
 .qrpick .hint{margin:0}
 .whochip{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--panel)}
@@ -3856,6 +3857,13 @@ table.ctab.grid3 thead th{background:var(--solid);color:var(--on-acc);text-align
         <summary>إرسال للعميل ورمز QR</summary>
         <div class="fields">
           <label class="toggle"><input type="checkbox" id="qrOn"> إظهار رمز QR على المستندات (نسخة Drive تنحفظ في الحالتين)</label>
+          <div class="f">شكل رمز QR
+            <div class="seg qrshape" role="radiogroup" id="qrShapeSeg">
+              <label><input type="radio" name="qrShape" value="square"><svg viewBox="0 0 7 7" aria-hidden="true"><path d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2z" fill-rule="evenodd"/></svg>مربع</label>
+              <label><input type="radio" name="qrShape" value="rounded"><svg viewBox="0 0 7 7" aria-hidden="true"><rect x=".5" y=".5" width="6" height="6" rx="1.7" fill="none" stroke="currentColor"/><rect x="2" y="2" width="3" height="3" rx=".8"/></svg>حواف مقوّسة</label>
+              <label><input type="radio" name="qrShape" value="dots"><svg viewBox="0 0 7 7" aria-hidden="true"><circle cx="3.5" cy="3.5" r="3" fill="none" stroke="currentColor"/><circle cx="3.5" cy="3.5" r="1.5"/></svg>دائري</label>
+            </div>
+          </div>
           <div class="drivebox">
             <b>نسخة PDF على Google Drive</b>
             <p class="hint" id="driveInfo">اربط المستند بمجلد في Google Drive، فيفتح رمز QR ملف الـPDF الأصلي بالشعار والختم. قبل الربط يحمل الرمز ملخصاً نصياً للمستند.</p>
@@ -4523,13 +4531,13 @@ if(!S){S=demo();FIRST_RUN=true}
 // Sigma's real account for this device's builds; the public phone build blanks it and gets it through sync instead
 const SIGMA_BANK='';
 const SIGMA_BANK_V1='';
-const SELLER_KEEP=['bank','thanks','lhMode','theme','seal','tpl','prn'];
+const SELLER_KEEP=['bank','thanks','lhMode','theme','seal','tpl','prn','qrShape'];
 // what belongs to the seller travels with the seller: mirrored into the profile on every save, loaded back on switch
 function sellerStore(){const c=S.company;if(!c)return;SELLER_KEEP.forEach(k=>{c[k]=S[k]});if(c.custom)c.mark=String(c.nameEn||c.nameAr||'•').trim().charAt(0)||'•'}
 function sellerLoad(){const c=S.company;if(!c)return;const d=demo();
   S.bank=c.bank!==undefined?c.bank:(S.seller==='sigma'?d.bank:'');
   S.thanks=c.thanks!==undefined?c.thanks:(S.seller==='sigma'?d.thanks:'شكراً لتعاملكم معنا — Thank you for your business');
-  S.lhMode=c.lhMode||'official';if(c.theme!=null)S.theme=c.theme;if(c.seal)S.seal=c.seal;if(S.seller==='sigma'&&!c.tplV2){c.tplV2=1;if(c.tpl==='bold')c.tpl='';if(c.prn==='bw')c.prn=''}S.tpl=c.tpl||'';S.prn=c.prn||''}
+  S.lhMode=c.lhMode||'official';if(c.theme!=null)S.theme=c.theme;if(c.seal)S.seal=c.seal;if(S.seller==='sigma'&&!c.tplV2){c.tplV2=1;if(c.tpl==='bold')c.tpl='';if(c.prn==='bw')c.prn=''}S.tpl=c.tpl||'';S.prn=c.prn||'';S.qrShape=c.qrShape||''}
 function blankSeller(){return{legal:'',nameAr:'',nameEn:'',cr:'',vat:'',address:'',phone:'',email:'',ig:'',logo:'',stamp:'',signature:'',letterhead:'',mark:'•',custom:true,theme:0}}
 function sellerLabel(id){const c=S.sellers[id]||{};return c.nameAr||c.nameEn||(id==='agomer'?'AGOMER Trading':'بائع جديد')}
 function migrate(){const d=demo();if(S.doc==='transfer')transferToLetter();try{const sg=S.sellers&&S.sellers.sigma;if(sg&&!sg.tplV2){sg.tplV2=1;if(sg.tpl==='bold')sg.tpl='';if(sg.prn==='bw')sg.prn='';if(S.seller==='sigma'){S.tpl=sg.tpl||'';S.prn=sg.prn||''}}}catch(e){}
@@ -5380,8 +5388,22 @@ function qrText(){
   return L.join('\n');
 }
 function qrSyncUI(){const on=S.qrOn!==false;const a=document.getElementById('qrOn'),t=document.getElementById('qrTop');if(a)a.checked=on;if(t)t.checked=on;
-  document.querySelectorAll('input[name=qrPick]').forEach(r=>r.checked=(r.value==='1')===on)}
+  document.querySelectorAll('input[name=qrPick]').forEach(r=>r.checked=(r.value==='1')===on);document.querySelectorAll('input[name=qrShape]').forEach(r=>r.checked=r.value===qrShapeOf())}
 document.getElementById('qrTop').addEventListener('change',e=>{S.qrOn=e.target.checked;qrSyncUI();render();save();toast(S.qrOn?'المستند ينطبع مع رمز QR':'المستند ينطبع بدون رمز QR، ونسخة Drive تنحفظ عادي')});
+function qrShapeOf(){const v=S.qrShape;return v==='rounded'||v==='dots'?v:'square'}
+// draws the code itself so the modules and the three corner eyes can be square, rounded or round; quiet zone is the white box around it
+function qrSvg(q,shape){
+  const n=q.getModuleCount(),eye=(r,c)=>(r<7&&c<7)||(r<7&&c>=n-7)||(r>=n-7&&c<7);let d='',o='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){if(!q.isDark(r,c)||eye(r,c))continue;
+    if(shape==='dots')o+='<circle cx="'+(c+.5)+'" cy="'+(r+.5)+'" r=".46"/>';
+    else if(shape==='rounded')o+='<rect x="'+(c+.04)+'" y="'+(r+.04)+'" width=".92" height=".92" rx=".3"/>';
+    else d+='M'+c+' '+r+'h1v1h-1z';}
+  const eyes=[[0,0],[0,n-7],[n-7,0]].map(([r,c])=>{
+    if(shape==='dots')return '<circle cx="'+(c+3.5)+'" cy="'+(r+3.5)+'" r="3" fill="none" stroke="#000" stroke-width="1"/><circle cx="'+(c+3.5)+'" cy="'+(r+3.5)+'" r="1.5"/>';
+    if(shape==='rounded')return '<rect x="'+(c+.5)+'" y="'+(r+.5)+'" width="6" height="6" rx="1.8" fill="none" stroke="#000" stroke-width="1"/><rect x="'+(c+2)+'" y="'+(r+2)+'" width="3" height="3" rx=".9"/>';
+    return '<path fill-rule="evenodd" d="M'+c+' '+r+'h7v7h-7zM'+(c+1)+' '+(r+1)+'v5h5v-5zM'+(c+2)+' '+(r+2)+'h3v3h-3z"/>'}).join('');
+  return '<svg viewBox="0 0 '+n+' '+n+'" xmlns="http://www.w3.org/2000/svg" fill="#000"'+(shape==='square'?' shape-rendering="crispEdges"':'')+'>'+(d?'<path d="'+d+'"/>':'')+o+eyes+'</svg>';
+}
 function qrHtml(){
   if(window.__VIEWER__||S.qrOn===false||typeof window.qrcode!=='function')return '';
   const dr=driveRec(),data=dr&&dr.url?dr.url:qrText();
@@ -5389,7 +5411,7 @@ function qrHtml(){
     const q=window.qrcode(0,dr?'M':'L');if(window.qrcode.stringToBytesFuncs&&window.qrcode.stringToBytesFuncs['UTF-8'])window.qrcode.stringToBytes=window.qrcode.stringToBytesFuncs['UTF-8'];
     q.addData(data);q.make();
     const cap=dr?one('امسح لفتح نسخة PDF','Scan to open the PDF copy'):one('امسح لبيانات المستند','Scan for document details');
-    return '<div class="qr" id="qrBox">'+q.createSvgTag({cellSize:2,margin:0,scalable:true})+'<small>'+cap+'</small></div>';
+    return '<div class="qr" id="qrBox">'+qrSvg(q,qrShapeOf())+'<small>'+cap+'</small></div>';
   }catch(e){return ''}
 }
 async function qrReady(){}
@@ -5670,6 +5692,7 @@ ed.addEventListener('input',e=>{
   else if(el.name==='theme'){S.theme=+el.value;S.company.theme=S.theme}
   else if(el.name==='seller'){sellerStore();S.seller=el.value;S.company=S.sellers[el.value];sellerLoad();fillEditor()}
   else if(el.id==='qrOn'){S.qrOn=el.checked;qrSyncUI()}
+  else if(el.name==='qrShape'){S.qrShape=el.value;S.company.qrShape=el.value}
   else if(el.name==='qrPick'){S.qrOn=el.value==='1';qrSyncUI()}
   else if(el.id==='shareText'){shareEdited=true;updateShareLinks();return}
   else if(el.name==='ctype'){S.client.type=el.value;syncVisibility()}
