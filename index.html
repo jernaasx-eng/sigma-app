@@ -2467,33 +2467,65 @@ body.wiz #aiBox:not(.wz-off){border:1.5px dashed var(--ui-accent);border-radius:
 .paper.tpl-min .tg.grand .v{font-size:max(calc(15pt*var(--fs,1)),var(--fmin,0pt));font-weight:800}
 .paper.tpl-min .badge{background:none;color:var(--acc);border:.25mm solid var(--acc)}
 .paper.tpl-min .bottom{color:var(--ink-soft);font-weight:500;border-top-color:var(--ink)}
-/* ===== black & white printer mode: no colour fills, everything pure black, lines instead of bands ===== */
-.paper.bw{--acc:#000!important;--solid:#000!important;--tint:#fff!important;--ink:#000!important;--ink-soft:#000!important;--rule:#6b6b6b!important;--on-acc:#000!important}
+/* ===== black & white printer mode =====
+   laser printers turn grey and colour into faint dot patterns, so: pure black ink only, hairlines instead of tinted boxes,
+   and the identity carried by two solid black shapes (the mark square and the total band) */
+.paper.bw{--acc:#000!important;--solid:#000!important;--tint:#fff!important;--ink:#000!important;--ink-soft:#000!important;--rule:#000!important;--on-acc:#fff!important}
 .paper.bw,.paper.bw *{color:#000!important;text-shadow:none!important}
-.paper.bw .vdays,.paper.bw .muted{opacity:1!important}
 .paper.bw::before{display:none!important}
-.paper.bw .logo-ph{background:#fff!important;border:.5mm solid #000!important}
-.paper.bw .info,.paper.bw .ack,.paper.bw .intro,.paper.bw .clause{background:#fff!important;box-shadow:inset 0 0 0 .3mm #000}
-.paper.bw .clause{border-inline-start-color:#000}
-.paper.bw table.items th,.paper.bw .stT th,.paper.bw table.ctab.grid3 thead th,.paper.bw .rsheet th{background:#fff!important;box-shadow:inset 0 .6mm #000,inset 0 -.6mm #000;font-weight:700!important}
+.paper.bw .num{font-family:var(--f-body);font-weight:600;font-size:1em;font-feature-settings:"tnum"}
+.paper.bw .vdays{opacity:1}
+.paper.bw .kv>*,.paper.bw .info .kv>*{border-bottom:.2mm solid #000}
+.paper.bw .kv.last0>*:nth-last-child(-n+3){border-bottom:0}
+.paper.bw .kv .k{font-weight:500}
+.paper.bw .kv .v{font-weight:600}
+.paper.bw .cap{color:#000;border-bottom:.5mm solid #000;font-weight:700}
+.paper.bw .cap .en,.paper.bw .inv-title-en,.paper.bw .co-name-en,.paper.bw .amtbox .lab .en{text-transform:none!important;letter-spacing:.02em!important}
+.paper.bw .badge{background:#fff!important;border:.35mm solid #000;border-radius:0;box-shadow:none}
+.paper.bw .info,.paper.bw .vbox{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding-inline:0}
+.paper.bw .ack,.paper.bw .intro,.paper.bw .clause{background:none!important;border:0!important;border-inline-start:1.2mm solid #000!important;border-radius:0!important;box-shadow:none!important;padding-inline-start:3.5mm}
+.paper.bw table.items th,.paper.bw .stT th,.paper.bw table.ctab.grid3 thead th,.paper.bw .rsheet th{background:#fff!important;font-weight:700!important;box-shadow:inset 0 .6mm #000,inset 0 -.6mm #000;border-radius:0!important}
+.paper.bw table.items th .en{opacity:1}
 .paper.bw table.items tbody tr:nth-child(even) td{background:#fff!important}
-.paper.bw table.items td{border-bottom-color:#000}
-.paper.bw .tg.grand{background:#fff!important;border:0!important;box-shadow:inset 0 0 0 .7mm #000;border-radius:1.5mm}
-.paper.bw .tg.grand>*{font-weight:800!important}
-.paper.bw .badge{background:#fff!important;box-shadow:inset 0 0 0 .35mm #000}
-.paper.bw .amtbox .lab,.paper.bw .amtbox .val{background:#fff!important}
-.paper.bw .amtbox .lab{border-inline-end:.5mm solid #000}
+.paper.bw table.items td{border-bottom:.2mm solid #000}
+.paper.bw .tg>*{border-bottom:.2mm solid #000}
+.paper.bw .tg.grand{background:#000!important;border:0!important;border-radius:0!important;box-shadow:none}
+.paper.bw .tg.grand>*,.paper.bw .tg.grand *{color:#fff!important;opacity:1!important}
+.paper.bw .tg.grand .v{font-size:max(calc(13pt*var(--fs,1)),var(--fmin,0pt))}
+.paper.bw .amtbox{border:.5mm solid #000;border-radius:0}
+.paper.bw .amtbox .lab{background:#000!important}
+.paper.bw .amtbox .lab,.paper.bw .amtbox .lab *{color:#fff!important;opacity:1!important}
+.paper.bw .amtbox .val{background:#fff!important}
+.paper.bw .ck .box{border-color:#000}
+.paper.bw .ck.on .box,.paper.bw .ck.on .box *{background:#000;color:#fff!important}
 .paper.bw .ctab th,.paper.bw .trTab th{background:#fff!important}
-/* bold design, B&W version: thick black top rule and a hairline under the header, black slashes kept as the identity mark */
-.paper.bw.tpl-bold:not(.lh) .mast{background:#fff!important;border-top:3.2mm solid #000;border-bottom:.6mm solid #000;padding-top:4mm;padding-bottom:3.5mm;min-height:0}
-.paper.bw.tpl-bold:not(.lh) .mast::before,.paper.bw.tpl-bold:not(.lh) .mast::after{display:none}
-.paper.bw.tpl-bold:not(.lh) .mast>img{padding:0}
-.paper.bw.tpl-bold:not(.lh) .co-name-en{letter-spacing:.2em}
-.paper.bw.tpl-bold .info{border-top-color:#000!important}
-.paper.bw.tpl-bold:not(.lh) .bottom{background:#fff!important;border-top:.8mm solid #000!important;font-weight:600}
-.paper.bw.tpl-bold:not(.lh) .bottom::before{width:9mm;left:-3mm}
-.paper.bw.tpl-bold:not(.lh) .qr{border:.3mm solid #000}
+.paper.bw .sig .space:not(.has-img){border:.3mm dashed #000;border-radius:0}
+.paper.bw .logo-ph{background:#000!important;border:0!important}
+.paper.bw .logo-ph,.paper.bw .logo-ph *{color:#fff!important}
+.paper.bw .qr small{font-weight:500}
 .paper.bw.tpl-min:not(.lh){border-inline-start-color:#000}
+
+/* Sigma (bold) in black & white: one heavy rule under an unboxed masthead, black mark square, title left large */
+.paper.bw.tpl-bold:not(.lh){padding-top:9mm!important;padding-bottom:7mm!important}
+.paper.bw.tpl-bold:not(.lh) .mast{margin:0;padding:0 0 3.2mm;min-height:0;background:none!important;border-bottom:1.4mm solid #000;column-gap:4mm;row-gap:0}
+.paper.bw.tpl-bold:not(.lh):has(>.qr) .mast{padding-inline-end:31mm}
+.paper.bw.tpl-bold:not(.lh) .mast::before,.paper.bw.tpl-bold:not(.lh) .mast::after{display:none}
+.paper.bw.tpl-bold:not(.lh) .mast>img{background:none;padding:0;border-radius:0}
+.paper.bw.tpl-bold:not(.lh) .logo-ph{width:15mm;height:15mm;border-radius:0;font-size:25pt}
+.paper.bw.tpl-bold:not(.lh) .mast>.logo-ph,.paper.bw.tpl-bold:not(.lh) .mast>img{grid-row:1/span 2;align-self:center}
+.paper.bw.tpl-bold:not(.lh) .co-name{font-size:19pt;line-height:1.15}
+.paper.bw.tpl-bold:not(.lh) .co-name-en{font-size:max(calc(9pt*var(--fs,1)),var(--fmin,0pt));font-weight:600}
+.paper.bw.tpl-bold:not(.lh) .co-line{font-weight:500;line-height:1.5}
+.paper.bw.tpl-bold .title-blk{display:flex;align-items:baseline;gap:3.5mm;margin-top:4mm}
+.paper.bw.tpl-bold .inv-title{font-size:24pt;font-weight:700;line-height:1.1}
+.paper.bw.tpl-bold .inv-title-en{font-size:max(calc(10pt*var(--fs,1)),var(--fmin,0pt));font-weight:600;margin:0}
+.paper.bw.tpl-bold .headrow{column-gap:9mm}
+.paper.bw.tpl-bold .cap>span:first-child::before{content:'';display:inline-block;width:2.4mm;height:2.4mm;background:#000;margin-inline-end:1.8mm;vertical-align:.05em}
+.paper.bw.tpl-bold .info{border-top:0!important;padding-top:0}
+.paper.bw.tpl-bold table.items thead th{border-radius:0!important}
+.paper.bw.tpl-bold:not(.lh) .bottom{margin:4mm 0 0;padding:2.4mm 0 0;background:none!important;border-top:.5mm solid #000!important;font-weight:600;text-align:start}
+.paper.bw.tpl-bold:not(.lh) .bottom::before{display:none}
+.paper.bw.tpl-bold:not(.lh) .qr{top:9mm;inset-inline-end:14mm;background:none;border:0;padding:0;border-radius:0;width:26mm}
 
 /* editor */
 .editor{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
