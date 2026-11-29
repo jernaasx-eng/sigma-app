@@ -2805,6 +2805,10 @@ input:disabled{opacity:.65}
 .viewbar .count{font-size:.72rem;background:var(--danger);color:#fff;border-radius:99px;padding:1px 7px;font-weight:600}
 .app[data-view=log] .docs-only,.app[data-view=inv] .docs-only,.app[data-view=users] .docs-only{display:none!important}
 .app:not([data-view=log]) #logView,.app:not([data-view=inv]) #invView,.app:not([data-view=users]) #usersView{display:none}
+.qrchip{display:inline-flex;align-items:center;gap:6px;font-size:.84rem;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:0 10px;min-height:36px;background:var(--panel);cursor:pointer;white-space:nowrap}
+.qrchip input{width:auto;margin:0;accent-color:var(--ui-accent)}
+.qrpick{display:grid;gap:4px;margin-bottom:10px}
+.qrpick .hint{margin:0}
 .whochip{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--panel)}
 .whochip #whoName{color:var(--fg);font-weight:600}
 body.role-staff .owner-only,body.role-staff #staffBox,body.role-staff #pairBox,body.no-edit .need-edit,body.no-inv .need-inv,body.no-set .need-set{display:none!important}
@@ -3129,6 +3133,7 @@ table.ctab.grid3 thead th{background:var(--solid);color:var(--on-acc);text-align
     <div class="actions">
       <span id="whoChip" class="whochip" hidden><span id="whoName"></span><button id="logoutBtn" class="linkbtn" type="button">خروج</button></span>
       <button id="newSale" class="btn" type="button">بيع جديد</button>
+      <label class="qrchip docs-only" title="إظهار رمز QR على المستند المطبوع. نسخة Drive تنحفظ في الحالتين"><input type="checkbox" id="qrTop"> رمز QR</label>
       <button id="printBtn" class="btn primary" type="button" hidden>حفظ PDF</button>
       <button id="dlCopy" class="btn primary" type="button" hidden>تنزيل نسخة للطباعة</button>
     </div>
@@ -3850,7 +3855,7 @@ table.ctab.grid3 thead th{background:var(--solid);color:var(--on-acc);text-align
       <details data-keep="1" id="shareBox" data-step="done">
         <summary>إرسال للعميل ورمز QR</summary>
         <div class="fields">
-          <label class="toggle"><input type="checkbox" id="qrOn"> إظهار رمز QR على المستندات</label>
+          <label class="toggle"><input type="checkbox" id="qrOn"> إظهار رمز QR على المستندات (نسخة Drive تنحفظ في الحالتين)</label>
           <div class="drivebox">
             <b>نسخة PDF على Google Drive</b>
             <p class="hint" id="driveInfo">اربط المستند بمجلد في Google Drive، فيفتح رمز QR ملف الـPDF الأصلي بالشعار والختم. قبل الربط يحمل الرمز ملخصاً نصياً للمستند.</p>
@@ -3858,7 +3863,7 @@ table.ctab.grid3 thead th{background:var(--solid);color:var(--on-acc);text-align
               <label class="f">رابط جسر Google Drive (من Apps Script) <input id="gasUrl" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec"></label>
               <button id="gasSave" class="btn sm primary" type="button">حفظ واختبار الاتصال</button>
             </div>
-            <label class="toggle" id="driveAutoWrap"><input type="checkbox" id="driveAuto"> حفظ نسخة تلقائياً في Drive عند إصدار المستند (حفظ PDF أو الإرسال)، ويفتحها رمز QR</label>
+            <p class="hint" id="driveAutoWrap"><input type="checkbox" id="driveAuto" hidden checked disabled>كل مستند يصدر (حفظ PDF أو إرسال) تنحفظ نسخته تلقائياً في Google Drive، مع رمز QR أو بدونه.</p>
             <div class="ai-row" id="driveBtns" hidden>
               <button id="driveLink" class="btn primary sm" type="button">١. تجهيز رابط Drive</button>
               <span class="hint">٢. احفظ PDF (بالرمز الجديد)</span>
@@ -3886,6 +3891,7 @@ table.ctab.grid3 thead th{background:var(--solid);color:var(--on-acc);text-align
       <div class="wz-final" id="wzFinal">
         <div id="wzCheck" class="wz-check"></div>
         <div id="wzNextDocs" class="wz-nextdocs" hidden></div>
+        <div class="qrpick"><div class="seg" role="radiogroup" aria-label="رمز QR في المستند المطبوع"><label><input type="radio" name="qrPick" value="1">مع رمز QR</label><label><input type="radio" name="qrPick" value="0">بدون رمز QR</label></div><p class="hint">في الحالتين تنحفظ نسخة من المستند في Google Drive.</p></div>
         <div class="wz-final-btns"><button id="wzPrint" class="btn primary" type="button">حفظ PDF / طباعة</button><button id="wzNew" class="btn" type="button">بيع جديد</button></div>
       </div>
       <div class="wz-foot" id="wzFoot">
@@ -5373,6 +5379,9 @@ function qrText(){
   const ph=String(c.phone||'').split(/[,،]/)[0].trim();if(ph)L.push('للتحقق: '+ph);
   return L.join('\n');
 }
+function qrSyncUI(){const on=S.qrOn!==false;const a=document.getElementById('qrOn'),t=document.getElementById('qrTop');if(a)a.checked=on;if(t)t.checked=on;
+  document.querySelectorAll('input[name=qrPick]').forEach(r=>r.checked=(r.value==='1')===on)}
+document.getElementById('qrTop').addEventListener('change',e=>{S.qrOn=e.target.checked;qrSyncUI();render();save();toast(S.qrOn?'المستند ينطبع مع رمز QR':'المستند ينطبع بدون رمز QR، ونسخة Drive تنحفظ عادي')});
 function qrHtml(){
   if(window.__VIEWER__||S.qrOn===false||typeof window.qrcode!=='function')return '';
   const dr=driveRec(),data=dr&&dr.url?dr.url:qrText();
@@ -5546,7 +5555,7 @@ function fillEditor(){try{ed.querySelectorAll('input[name=tpl]').forEach(r=>r.ch
   document.getElementById('sellerSeg').innerHTML=Object.keys(S.sellers).map(id=>'<label><input type="radio" name="seller" value="'+esc(id)+'"'+(id===S.seller?' checked':'')+'>'+esc(sellerLabel(id))+'</label>').join('');
   document.getElementById('sellerDel').hidden=!(S.company&&S.company.custom);
   document.getElementById('sigmaReset').hidden=S.seller!=='sigma';lhUi();
-  document.getElementById('qrOn').checked=S.qrOn!==false;
+  qrSyncUI();
   document.getElementById('trOn').checked=!!S.trade.on;
   ed.querySelectorAll('input[name=plan]').forEach(r=>r.checked=r.value===(S.plan.type||'none'));
   syncPlan();
@@ -5660,7 +5669,8 @@ ed.addEventListener('input',e=>{
   else if(el.name==='lang'){S.lang=el.value}
   else if(el.name==='theme'){S.theme=+el.value;S.company.theme=S.theme}
   else if(el.name==='seller'){sellerStore();S.seller=el.value;S.company=S.sellers[el.value];sellerLoad();fillEditor()}
-  else if(el.id==='qrOn'){S.qrOn=el.checked}
+  else if(el.id==='qrOn'){S.qrOn=el.checked;qrSyncUI()}
+  else if(el.name==='qrPick'){S.qrOn=el.value==='1';qrSyncUI()}
   else if(el.id==='shareText'){shareEdited=true;updateShareLinks();return}
   else if(el.name==='ctype'){S.client.type=el.value;syncVisibility()}
   else if(el.name==='rcm'){S.rc.method=el.value;syncVisibility()}
@@ -6238,7 +6248,8 @@ if(isTop){
     document.title=(S.nums[S.doc]||'document').replace(/[\\/:*?"<>|]/g,'-');
     if(phonePdf()){document.title=base;makePhonePdf();return}
     const go=()=>{window.print();setTimeout(()=>{document.title=base},500);setTimeout(()=>autoDrive(),900)};
-    ensureDriveLink().then(()=>Promise.all([document.fonts&&document.fonts.ready?document.fonts.ready:null,qrReady()])).then(go,go);
+    if(!driveBackend()&&driveWorthy())toast('تنبيه: البرنامج غير مربوط بـ Google Drive، فما راح تنحفظ نسخة من المستند. اربطه من الإعدادات.',true);
+    (S.qrOn===false?Promise.resolve():ensureDriveLink()).then(()=>Promise.all([document.fonts&&document.fonts.ready?document.fonts.ready:null,qrReady()])).then(go,go);
   });
 }else{document.getElementById('pdfHintFrame').hidden=false}
 
@@ -6295,7 +6306,7 @@ async function makePhonePdf(){
   const bar=document.getElementById('pdfBar'),msg=document.getElementById('pdfMsg');
   bar.hidden=false;msg.textContent='جارٍ تجهيز ملف PDF...';document.getElementById('pdfShare').hidden=true;document.getElementById('pdfOpen').hidden=true;
   try{
-    await ensureDriveLink();
+    if(S.qrOn!==false)await ensureDriveLink();
     const {file,n,name}=await renderPdf((i,n)=>{msg.textContent='جارٍ تجهيز ملف PDF... صفحة '+(i+1)+' من '+n});
     pdfOut=file;
     issueDoc('print');autoDrive(pdfOut);
@@ -7193,7 +7204,7 @@ async function driveFolder(title){
   return {id:f.id,url:sh.shareableLink||f.viewUrl||('https://drive.google.com/drive/folders/'+f.id)};
 }
 /* ---------- automatic copy of every issued document in Google Drive; its QR opens that copy ---------- */
-function driveAutoOn(){return lsGet('sigma-drive-auto')!=='0'&&!!driveBackend()}
+function driveAutoOn(){return !!driveBackend()}
 function driveWorthy(){return !BLANKF&&!NOLOCK.includes(S.doc)&&!!S.nums[S.doc]&&!!(S.client.name||S.veh.make||S.veh.vin)}
 function toast(t,err){let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}
   el.textContent=t;el.classList.toggle('err',!!err);el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),err?6000:3500)}
@@ -7224,7 +7235,7 @@ async function autoDrive(file){
   finally{autoBusy=false}
 }
 addEventListener('online',()=>setTimeout(()=>autoDrive(),2000));
-document.getElementById('driveAuto').addEventListener('change',e=>{lsSet('sigma-drive-auto',e.target.checked?'1':'0');syncDrive()});
+
 async function driveUpload(folderId,name,b64){
   if(driveBackend()==='gas'){const j=await gas({action:'upload',folderId,name,data:b64});return j.id}
   const up=await gd('create_file',{title:name,parentId:folderId,contentMimeType:'application/pdf',base64Content:b64,disableConversionToGoogleType:true});return up.id||'';
