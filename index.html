@@ -6118,7 +6118,7 @@ function wzPaint(){
   const L=wzList();if(wzCur!=='settings'&&!L.some(x=>x.k===wzCur))wzCur=(L.find(x=>WZ.findIndex(y=>y.k===x.k)>WZ.findIndex(y=>y.k===wzCur))||L[L.length-1]).k;
   ed.querySelectorAll('details[data-step]').forEach(d=>{d.classList.toggle('wz-off',d.dataset.step!==wzCur);d.classList.remove('wz-solo')});
   {const vis=wzSecs(wzCur).filter(d=>!d.hidden);if(vis.length===1&&wzCur!=='settings'&&wzCur!=='done'){vis[0].classList.add('wz-solo');vis[0].open=true}}
-  {const ab=document.getElementById('aiBox'),here=(wzCur==='client'||wzCur==='veh')&&S.doc!=='letter';
+  {const ab=document.getElementById('aiBox'),here=(wzCur==='client'||wzCur==='veh');
     ab.classList.toggle('wz-off',!here);
     if(here){const first=wzSecs(wzCur).find(d=>!d.hidden);if(first&&ab.nextElementSibling!==first)first.before(ab);}}
   if(wzCur==='done'){wzNextDocs();const m=wzMissing(),el=document.getElementById('wzCheck');el.className='wz-check'+(m.length?'':' ok');
