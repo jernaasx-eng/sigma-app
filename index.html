@@ -2467,6 +2467,34 @@ body.wiz #aiBox:not(.wz-off){border:1.5px dashed var(--ui-accent);border-radius:
 .paper.tpl-min .tg.grand .v{font-size:max(calc(15pt*var(--fs,1)),var(--fmin,0pt));font-weight:800}
 .paper.tpl-min .badge{background:none;color:var(--acc);border:.25mm solid var(--acc)}
 .paper.tpl-min .bottom{color:var(--ink-soft);font-weight:500;border-top-color:var(--ink)}
+/* ===== black & white printer mode: no colour fills, everything pure black, lines instead of bands ===== */
+.paper.bw{--acc:#000!important;--solid:#000!important;--tint:#fff!important;--ink:#000!important;--ink-soft:#000!important;--rule:#6b6b6b!important;--on-acc:#000!important}
+.paper.bw,.paper.bw *{color:#000!important;text-shadow:none!important}
+.paper.bw .vdays,.paper.bw .muted{opacity:1!important}
+.paper.bw::before{display:none!important}
+.paper.bw .logo-ph{background:#fff!important;border:.5mm solid #000!important}
+.paper.bw .info,.paper.bw .ack,.paper.bw .intro,.paper.bw .clause{background:#fff!important;box-shadow:inset 0 0 0 .3mm #000}
+.paper.bw .clause{border-inline-start-color:#000}
+.paper.bw table.items th,.paper.bw .stT th,.paper.bw table.ctab.grid3 thead th,.paper.bw .rsheet th{background:#fff!important;box-shadow:inset 0 .6mm #000,inset 0 -.6mm #000;font-weight:700!important}
+.paper.bw table.items tbody tr:nth-child(even) td{background:#fff!important}
+.paper.bw table.items td{border-bottom-color:#000}
+.paper.bw .tg.grand{background:#fff!important;border:0!important;box-shadow:inset 0 0 0 .7mm #000;border-radius:1.5mm}
+.paper.bw .tg.grand>*{font-weight:800!important}
+.paper.bw .badge{background:#fff!important;box-shadow:inset 0 0 0 .35mm #000}
+.paper.bw .amtbox .lab,.paper.bw .amtbox .val{background:#fff!important}
+.paper.bw .amtbox .lab{border-inline-end:.5mm solid #000}
+.paper.bw .ctab th,.paper.bw .trTab th{background:#fff!important}
+/* bold design, B&W version: thick black top rule and a hairline under the header, black slashes kept as the identity mark */
+.paper.bw.tpl-bold:not(.lh) .mast{background:#fff!important;border-top:3.2mm solid #000;border-bottom:.6mm solid #000;padding-top:4mm;padding-bottom:3.5mm;min-height:0}
+.paper.bw.tpl-bold:not(.lh) .mast::before,.paper.bw.tpl-bold:not(.lh) .mast::after{display:none}
+.paper.bw.tpl-bold:not(.lh) .mast>img{padding:0}
+.paper.bw.tpl-bold:not(.lh) .co-name-en{letter-spacing:.2em}
+.paper.bw.tpl-bold .info{border-top-color:#000!important}
+.paper.bw.tpl-bold:not(.lh) .bottom{background:#fff!important;border-top:.8mm solid #000!important;font-weight:600}
+.paper.bw.tpl-bold:not(.lh) .bottom::before{width:9mm;left:-3mm}
+.paper.bw.tpl-bold:not(.lh) .qr{border:.3mm solid #000}
+.paper.bw.tpl-min:not(.lh){border-inline-start-color:#000}
+
 /* editor */
 .editor{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .note{background:var(--warn-bg);color:var(--warn-fg);font-size:.82rem;padding:10px 16px;line-height:1.6}
@@ -3354,6 +3382,13 @@ table.ctab.grid3 thead th{background:var(--solid);color:var(--on-acc);text-align
               <label><input type="radio" name="tpl" value="min">البسيط الحديث</label>
               <label><input type="radio" name="tpl" value="classic">الكلاسيكي</label>
             </div>
+          </div>
+          <div class="f">نوع الطابعة
+            <div class="seg" role="radiogroup" id="prnSeg">
+              <label><input type="radio" name="prn" value="bw">أبيض وأسود</label>
+              <label><input type="radio" name="prn" value="color">ملوّنة</label>
+            </div>
+            <small class="hint">«أبيض وأسود» يشيل التعبئات الداكنة ويخلي كل النص أسود صافي، فتطلع الطباعة واضحة على الطابعة العادية.</small>
           </div>
           <div class="f">الألوان
             <div class="swatches" id="swatches"></div>
@@ -4450,13 +4485,13 @@ if(!S){S=demo();FIRST_RUN=true}
 // Sigma's real account for this device's builds; the public phone build blanks it and gets it through sync instead
 const SIGMA_BANK='';
 const SIGMA_BANK_V1='';
-const SELLER_KEEP=['bank','thanks','lhMode','theme','seal','tpl'];
+const SELLER_KEEP=['bank','thanks','lhMode','theme','seal','tpl','prn'];
 // what belongs to the seller travels with the seller: mirrored into the profile on every save, loaded back on switch
 function sellerStore(){const c=S.company;if(!c)return;SELLER_KEEP.forEach(k=>{c[k]=S[k]});if(c.custom)c.mark=String(c.nameEn||c.nameAr||'•').trim().charAt(0)||'•'}
 function sellerLoad(){const c=S.company;if(!c)return;const d=demo();
   S.bank=c.bank!==undefined?c.bank:(S.seller==='sigma'?d.bank:'');
   S.thanks=c.thanks!==undefined?c.thanks:(S.seller==='sigma'?d.thanks:'شكراً لتعاملكم معنا — Thank you for your business');
-  S.lhMode=c.lhMode||'official';if(c.theme!=null)S.theme=c.theme;if(c.seal)S.seal=c.seal;S.tpl=c.tpl||''}
+  S.lhMode=c.lhMode||'official';if(c.theme!=null)S.theme=c.theme;if(c.seal)S.seal=c.seal;S.tpl=c.tpl||'';S.prn=c.prn||''}
 function blankSeller(){return{legal:'',nameAr:'',nameEn:'',cr:'',vat:'',address:'',phone:'',email:'',ig:'',logo:'',stamp:'',signature:'',letterhead:'',mark:'•',custom:true,theme:0}}
 function sellerLabel(id){const c=S.sellers[id]||{};return c.nameAr||c.nameEn||(id==='agomer'?'AGOMER Trading':'بائع جديد')}
 function migrate(){const d=demo();if(S.doc==='transfer')transferToLetter();
@@ -5381,7 +5416,7 @@ function renderInner(){
   const c=S.company,lang=S.lang,D=DOCS[S.doc],th=THEMES[S.theme]||THEMES[0];
   paper.dir=lang==='en'?'ltr':'rtl';paper.lang=lang==='en'?'en':'ar';
   const lh=lhImg();
-  paper.className='paper mode-'+lang+' doc-'+S.doc+(lh?' lh':'')+' fs'+fszOf()+' tpl-'+tplOf();paper.dataset.mark=c.mark||(c.nameEn||c.nameAr||'').trim().charAt(0);
+  paper.className='paper mode-'+lang+' doc-'+S.doc+(lh?' lh':'')+' fs'+fszOf()+' tpl-'+tplOf()+(prnOf()==='bw'?' bw':'');paper.dataset.mark=c.mark||(c.nameEn||c.nameAr||'').trim().charAt(0);
   if(lh!==lhCur){lhCur=lh;let st=document.getElementById('lhStyle');if(!st){st=document.createElement('style');st.id='lhStyle';document.head.appendChild(st)}st.textContent=lh?'.paper.lh{--lh:url("'+lh+'")}':''}
   paper.style.setProperty('--acc',th.acc);paper.style.setProperty('--solid',th.solid);
   paper.style.setProperty('--tint','color-mix(in srgb,'+th.solid+' 5%,#fff)');
@@ -5465,7 +5500,7 @@ function renderItemsEd(){
         '<button class="del" type="button" data-del="'+i+'" aria-label="حذف البند '+(i+1)+'">×</button>'+
       '</div></div>').join('')||'<p class="hint">لا توجد بنود.</p>';
 }
-function fillEditor(){try{ed.querySelectorAll('input[name=tpl]').forEach(r=>r.checked=r.value===tplOf());clientMark();syncValidDays();vPickRender();syncCsig();renderStaff();ed.querySelectorAll('input[name=fsz]').forEach(r=>r.checked=r.value===fszOf())}catch(e){}
+function fillEditor(){try{ed.querySelectorAll('input[name=tpl]').forEach(r=>r.checked=r.value===tplOf());ed.querySelectorAll('input[name=prn]').forEach(r=>r.checked=r.value===prnOf());clientMark();syncValidDays();vPickRender();syncCsig();renderStaff();ed.querySelectorAll('input[name=fsz]').forEach(r=>r.checked=r.value===fszOf())}catch(e){}
   ed.querySelectorAll('[data-bind]').forEach(el=>{const v=getP(el.dataset.bind);el.value=v==null||(el.hasAttribute('data-num')&&Number(v)===0)?'':v;if(el.hasAttribute('data-num')&&!el.placeholder)el.placeholder='0'});
   document.getElementById('docNo').value=S.nums[S.doc]||'';
   document.querySelectorAll('input[name=doc]').forEach(r=>r.checked=r.value===S.doc);
@@ -5582,6 +5617,7 @@ ed.addEventListener('input',e=>{
   else if(el.name==='plan'){S.plan.type=el.value;syncPlan()}
   else if(el.name==='fsz'){S.fsz=el.value}
   else if(el.name==='tpl'){S.tpl=el.value;S.company.tpl=el.value}
+  else if(el.name==='prn'){S.prn=el.value;S.company.prn=el.value}
   else if(el.id==='cancelOn'){S.cancelled[S.doc]=el.checked;document.getElementById('cancelWhyWrap').hidden=!el.checked}
   else if(el.id==='cancelWhy'){S.cancelWhy[S.doc]=el.value}
   else if(el.name==='pvm'){S.pv.method=el.value}
@@ -5938,6 +5974,7 @@ let catT=null;function catAuto(){if(lsGet('sigma-cat-on')!=='1'||!syncOn())retur
 document.getElementById('catPub').addEventListener('click',()=>publishCatalog(false));
 document.getElementById('catPrice').addEventListener('change',e=>{S.catPrice=e.target.checked;save();catAuto()});
 // each seller has its own document design: Sigma the bold one, the others the modern minimal one unless chosen otherwise
+function prnOf(){return S.prn==='color'?'color':'bw'}
 function tplOf(){const t=S.tpl||(S.seller==='sigma'?'bold':'min');return /^(bold|min|classic)$/.test(t)?t:'classic'}
 function fszOf(){const v=String(S.fsz||'2');return /^[123]$/.test(v)?v:'2'}
 const CL_OWN=['nameEn','idNo','cr','phone','address','vat'];
