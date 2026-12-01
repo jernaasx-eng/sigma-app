@@ -3915,7 +3915,7 @@ table.ctab.grid3 thead th{background:var(--solid);color:var(--on-acc);text-align
       <div class="wz-final" id="wzFinal">
         <div id="wzCheck" class="wz-check"></div>
         <div id="wzNextDocs" class="wz-nextdocs" hidden></div>
-        <div class="qrpick"><div class="seg" role="radiogroup" aria-label="رمز QR في المستند المطبوع"><label><input type="radio" name="qrPick" value="1">مع رمز QR</label><label><input type="radio" name="qrPick" value="0">بدون رمز QR</label></div><p class="hint">في الحالتين تنحفظ نسخة من المستند في Google Drive.</p><div class="showpick"><label class="toggle"><input type="checkbox" data-show="no"> إظهار رقم المستند</label><label class="toggle"><input type="checkbox" data-show="date"> إظهار التاريخ</label></div><p class="hint">إذا أخفيت الرقم أو التاريخ، المستند يحتفظ فيهم داخل البرنامج وفي سجل المبيعات، بس ما ينطبعون. في العقد والرسالة يطلع مكانهم سطر فاضي للكتابة باليد.</p></div>
+        <div class="qrpick"><div class="seg" role="radiogroup" aria-label="رمز QR في المستند المطبوع"><label><input type="radio" name="qrPick" value="1">مع رمز QR</label><label><input type="radio" name="qrPick" value="0">بدون رمز QR</label></div><p class="hint">في الحالتين تنحفظ نسخة من المستند في Google Drive.</p><div class="showpick"><label class="toggle"><input type="checkbox" data-show="no"> إظهار رقم المستند</label><label class="toggle"><input type="checkbox" data-show="date"> إظهار التاريخ</label></div><p class="hint">إذا أخفيت الرقم أو التاريخ، ما يطلع لهم أي أثر في المطبوع، لكن البرنامج يحتفظ فيهم في سجل المبيعات.</p></div>
         <div class="wz-final-btns"><button id="wzPrint" class="btn primary" type="button">حفظ PDF / طباعة</button><button id="wzNew" class="btn" type="button">بيع جديد</button></div>
       </div>
       <div class="wz-foot" id="wzFoot">
@@ -4932,8 +4932,8 @@ function clientBlock(){
 }
 function metaBlock(){
   const D=DOCS[S.doc];
-  let r=S.showNo===false&&!BLANKF?'':rowL(D.noAr,D.noEn,N(S.nums[S.doc]||'—'));
-  if(S.showDate!==false||BLANKF)r+=(S.doc==='delivery'&&S.time)?rowL('التاريخ والوقت','Date & Time',N(fmtDate(S.date)+'  '+S.time)):row('date',N(fmtDate(S.date)));
+  let r=!shNo()?'':rowL(D.noAr,D.noEn,N(S.nums[S.doc]||'—'));
+  if(shDate())r+=(S.doc==='delivery'&&S.time)?rowL('التاريخ والوقت','Date & Time',N(fmtDate(S.date)+'  '+S.time)):row('date',N(fmtDate(S.date)));
   if(S.doc==='invoice')r+=row('due',N(fmtDate(S.due)));
   if(S.doc==='quote'&&S.validUntil){const vd=validDaysOf();r+=row('valid',N(fmtDate(S.validUntil))+(vd>0?' <small class="vdays">('+daysAr(vd)+(S.lang==='ar'?'':' · '+vd+' day'+(vd>1?'s':''))+')</small>':''))}
   const rf=eff().ref;if(['receipt','payment','delivery'].includes(S.doc)&&(rf||BLANKF))r+=row('ref',N(rf||'—'));
@@ -5135,11 +5135,15 @@ let BLANKF=false;
 function methodBlank(){return Object.values(METHOD).map(m=>cb(false,S.lang==='bi'?m.ar+' / '+m.en:one(m.ar,m.en))).join(' ')}
 function cb(on,label){return '<span class="cbx"><i class="cb'+(on&&!BLANKF?' on':'')+'"></i>'+esc(label)+'</span>'}
 function B(v,w){v=v==null?'':String(v).trim();if(BLANKF&&(/صفر/.test(v)||v==='—'))v='';return v?'<b class="fv"><bdi>'+esc(v)+'</bdi></b>':'<span class="blank"'+(w?' style="min-width:'+w+'mm"':'')+'></span>'}
+function shNo(){return S.showNo!==false||BLANKF}
+function shDate(){return S.showDate!==false||BLANKF}
+// number/date line for letters: shows only what is switched on, nothing at all when both are off
+function refLine(no){const a=[];if(shNo())a.push('<span>الرقم: '+BN(no,24)+'</span>');if(shDate())a.push('<span>التاريخ: '+BN(fmtDate(S.date),16)+'</span>');return a.length?'<div class="trRef">'+a.join('')+'</div>':''}
 function prNo(n){return S.showNo===false?'':n}
 function prDate(d){return S.showDate===false?'':d}
 function BN(v,w){v=v==null?'':String(v).trim();if(BLANKF&&/^[−—\-0.,\s]+$/.test(v))v='';return v?'<b class="fv num">'+esc(v)+'</b>':'<span class="blank"'+(w?' style="min-width:'+w+'mm"':'')+'></span>'}
 const SEP='<span class="sep">|</span>';
-function trs(rows){return rows.map(r=>'<tr><th>'+r[0]+'</th><td>'+r[1]+'</td></tr>').join('')}
+function trs(rows){return rows.filter(Boolean).map(r=>'<tr><th>'+r[0]+'</th><td>'+r[1]+'</td></tr>').join('')}
 function h3(a,e){return '<h3><span>'+a+'</span>'+(e?'<span class="en">'+e+'</span>':'')+'</h3>'}
 function has(txt,w){return String(txt||'').includes(w)}
 function vehRows(){
@@ -5189,7 +5193,7 @@ function bodyContract(){
   let h='<div class="ctT">'+
    '<div class="ttl"><h2>'+KIND_CT[k].t+'</h2><div>'+KIND_CT[k].e+'</div></div>'+
    '<table class="ctab" style="margin-top:2.4mm">'+trs([
-     ['رقم العقد / التاريخ','رقم: '+BN(prNo(S.nums.contract),30)+SEP+'التاريخ: '+BN(prDate(fmtDate(S.date)),22)],
+     shNo()&&shDate()?['رقم العقد / التاريخ','رقم: '+BN(S.nums.contract,30)+SEP+'التاريخ: '+BN(fmtDate(S.date),22)]:shNo()?['رقم العقد',BN(S.nums.contract,30)]:shDate()?['تاريخ العقد',BN(fmtDate(S.date),22)]:null,
      ['مكان تحرير العقد',B(S.ct.place,40)]])+'</table>'+
    h3('أولاً: أطراف العقد','Parties')+
    '<table class="ctab">'+trs([
@@ -5229,7 +5233,7 @@ function bodyContract(){
     '<p class="lead">أقر الطرفان بأنهما قرآ العقد وفهما مضمونه ووافقا على أحكامه، ويعد سند الاستلام الصادر عند التسليم جزءاً لا يتجزأ منه.</p>'+
     '<table class="ctab ctsig" style="margin-top:2mm"><tr><th>الطرف الأول – البائع</th><td>'+B(co.nameAr||co.nameEn)+'</td><th>الطرف الثاني – المشتري</th><td>'+B(cl.name,40)+'</td></tr>'+
     '<tr><th>اسم ممثل البائع</th><td>'+B(S.ct.rep||S.dl.by,35)+'</td><th>الرقم المدني / السجل</th><td>'+BN(idv,35)+'</td></tr>'+
-    '<tr><th>تاريخ التوقيع</th><td>'+BN(prDate(fmtDate(S.date)),22)+'</td><th>تاريخ التوقيع</th><td>'+B('',22)+'</td></tr></table>'+
+    (shDate()?'<tr><th>تاريخ التوقيع</th><td>'+BN(fmtDate(S.date),22)+'</td><th>تاريخ التوقيع</th><td>'+B('',22)+'</td></tr>':'')+'</table>'+
     sigs([{k:'sigFirst',sign:1,stamp:1},{k:'sigSecond',cust:1}],true)+'</div>';
   h+='</div>';
   return h;
@@ -5274,7 +5278,7 @@ function bodyLetter(){
   const to=lt.to||'',suf=!to||/^إلى من/.test(to)?'':(/^(الأفاضل|السادة)/.test(to)?'المحترمون':'المحترم');
   const paras=String(lt.text||ltDefault()).split('\n').map(x=>x.trim()).filter(Boolean);
   return '<div class="trL">'+
-    '<div class="trRef"><span>الرقم: '+BN(prNo(S.nums.letter),24)+'</span><span>التاريخ: '+BN(prDate(fmtDate(S.date)),16)+'</span></div>'+
+    refLine(S.nums.letter)+
     '<div class="trTo"><div class="l1"><span>'+B(to,50)+'</span><span>'+suf+'</span></div>'+(lt.org?'<div>'+B(lt.org)+'</div>':'')+'<div>تحية طيبة وبعد،،،</div></div>'+
     '<h2 class="trSub">الموضوع / '+(lt.subject?'<bdi>'+esc(lt.subject)+'</bdi>':'<span class="blank" style="min-width:40mm"></span>')+'</h2>'+
     (paras.length?paras.map((x,i)=>'<p class="trP"><bdi>'+esc(x)+'</bdi></p>'+(i===0&&lt.table?vehTable():'')).join(''):(lt.table?vehTable():'')+'<p class="trP">&nbsp;</p>')+
@@ -5345,7 +5349,7 @@ function bodyTransfer(){
     ?'الشركة / <b>'+B(cl.name,50)+'</b> والمسجلة لدى أمانة السجل التجاري برقم <b>'+BN(cl.cr,20)+'</b>'
     :'الفاضل / <b>'+B(cl.name,50)+'</b> حامل البطاقة الشخصية رقم <b>'+BN(cl.idNo,20)+'</b>';
   return '<div class="trL">'+
-    '<div class="trRef"><span>الرقم: '+BN(prNo(S.nums.transfer),24)+'</span><span>التاريخ: '+BN(prDate(fmtDate(S.date)),16)+'</span></div>'+
+    refLine(S.nums.transfer)+
     '<div class="trTo"><div class="l1"><span>'+B(tr.to,50)+'</span><span>المحترم</span></div><div>'+B(tr.org,40)+'</div><div>تحية طيبة وبعد،،،</div></div>'+
     '<h2 class="trSub">الموضوع / طلب نقل '+(truck?'شاحنة':trl?'مقطورة':'مركبة')+'</h2>'+
     '<p class="trP">بالإشارة إلى الموضوع أعلاه، نحن / <b>'+B(legal,40)+'</b> والمسجلين لدى أمانة السجل التجاري برقم <b>'+BN(co.cr,14)+'</b>، '+
