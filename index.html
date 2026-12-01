@@ -2811,6 +2811,8 @@ input:disabled{opacity:.65}
 body.wiz #wzDocSlot .blankbar{grid-column:1/-1}
 .blankbar{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding-top:6px}
 .blankbar small{color:var(--muted);font-size:.8rem}
+.showpick{display:flex;flex-wrap:wrap;gap:4px 18px}
+.headrow:not(:has(>.meta)){grid-template-columns:minmax(0,1fr)}
 .qrpick{display:grid;gap:4px;margin-bottom:10px}
 .qrpick .hint{margin:0}
 .whochip{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--panel)}
@@ -3870,6 +3872,7 @@ table.ctab.grid3 thead th{background:var(--solid);color:var(--on-acc);text-align
         <summary>إرسال للعميل ورمز QR</summary>
         <div class="fields">
           <label class="toggle"><input type="checkbox" id="qrOn"> إظهار رمز QR على المستندات (نسخة Drive تنحفظ في الحالتين)</label>
+          <div class="showpick"><label class="toggle"><input type="checkbox" data-show="no"> إظهار رقم المستند</label><label class="toggle"><input type="checkbox" data-show="date"> إظهار التاريخ</label></div>
           <div class="f">شكل رمز QR
             <div class="seg qrshape" role="radiogroup" id="qrShapeSeg">
               <label><input type="radio" name="qrShape" value="square"><svg viewBox="0 0 7 7" aria-hidden="true"><path d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2z" fill-rule="evenodd"/></svg>مربع</label>
@@ -3912,7 +3915,7 @@ table.ctab.grid3 thead th{background:var(--solid);color:var(--on-acc);text-align
       <div class="wz-final" id="wzFinal">
         <div id="wzCheck" class="wz-check"></div>
         <div id="wzNextDocs" class="wz-nextdocs" hidden></div>
-        <div class="qrpick"><div class="seg" role="radiogroup" aria-label="رمز QR في المستند المطبوع"><label><input type="radio" name="qrPick" value="1">مع رمز QR</label><label><input type="radio" name="qrPick" value="0">بدون رمز QR</label></div><p class="hint">في الحالتين تنحفظ نسخة من المستند في Google Drive.</p></div>
+        <div class="qrpick"><div class="seg" role="radiogroup" aria-label="رمز QR في المستند المطبوع"><label><input type="radio" name="qrPick" value="1">مع رمز QR</label><label><input type="radio" name="qrPick" value="0">بدون رمز QR</label></div><p class="hint">في الحالتين تنحفظ نسخة من المستند في Google Drive.</p><div class="showpick"><label class="toggle"><input type="checkbox" data-show="no"> إظهار رقم المستند</label><label class="toggle"><input type="checkbox" data-show="date"> إظهار التاريخ</label></div><p class="hint">إذا أخفيت الرقم أو التاريخ، المستند يحتفظ فيهم داخل البرنامج وفي سجل المبيعات، بس ما ينطبعون. في العقد والرسالة يطلع مكانهم سطر فاضي للكتابة باليد.</p></div>
         <div class="wz-final-btns"><button id="wzPrint" class="btn primary" type="button">حفظ PDF / طباعة</button><button id="wzNew" class="btn" type="button">بيع جديد</button></div>
       </div>
       <div class="wz-foot" id="wzFoot">
@@ -4561,6 +4564,7 @@ function migrate(){const d=demo();if(S.doc==='transfer')transferToLetter();try{c
   if(!S.sellers[S.seller])S.seller='sigma';
   S.company=S.sellers[S.seller];
   if(S.qrOn===undefined)S.qrOn=true;
+  if(S.showNo===undefined)S.showNo=true;if(S.showDate===undefined)S.showDate=true;
   if(!S.drive||typeof S.drive!=='object')S.drive={};
   if(S.sealOn===undefined)S.sealOn=true;
   if(!S.seal)S.seal=S.sealOn===false?'none':'both';
@@ -4928,8 +4932,8 @@ function clientBlock(){
 }
 function metaBlock(){
   const D=DOCS[S.doc];
-  let r=rowL(D.noAr,D.noEn,N(S.nums[S.doc]||'—'));
-  r+=(S.doc==='delivery'&&S.time)?rowL('التاريخ والوقت','Date & Time',N(fmtDate(S.date)+'  '+S.time)):row('date',N(fmtDate(S.date)));
+  let r=S.showNo===false&&!BLANKF?'':rowL(D.noAr,D.noEn,N(S.nums[S.doc]||'—'));
+  if(S.showDate!==false||BLANKF)r+=(S.doc==='delivery'&&S.time)?rowL('التاريخ والوقت','Date & Time',N(fmtDate(S.date)+'  '+S.time)):row('date',N(fmtDate(S.date)));
   if(S.doc==='invoice')r+=row('due',N(fmtDate(S.due)));
   if(S.doc==='quote'&&S.validUntil){const vd=validDaysOf();r+=row('valid',N(fmtDate(S.validUntil))+(vd>0?' <small class="vdays">('+daysAr(vd)+(S.lang==='ar'?'':' · '+vd+' day'+(vd>1?'s':''))+')</small>':''))}
   const rf=eff().ref;if(['receipt','payment','delivery'].includes(S.doc)&&(rf||BLANKF))r+=row('ref',N(rf||'—'));
@@ -4937,6 +4941,7 @@ function metaBlock(){
   else if(S.doc==='delivery'&&(S.dl.odo||S.dl.fuel)){
     const parts=[S.dl.odo?N(S.dl.odo+' km'):'',S.dl.fuel?T(S.dl.fuel):''].filter(Boolean).join(' · ');
     r+=rowL('العداد / الوقود','Odometer / Fuel',parts)}
+  if(!r)return '';
   return '<div class="info meta">'+capL(D.capAr,D.capEn)+'<div class="kv c last0">'+r+'</div></div>';
 }
 function vehFields(){const v=S.veh;return VF.filter(f=>f.kinds.includes(v.kind))}
@@ -5130,6 +5135,8 @@ let BLANKF=false;
 function methodBlank(){return Object.values(METHOD).map(m=>cb(false,S.lang==='bi'?m.ar+' / '+m.en:one(m.ar,m.en))).join(' ')}
 function cb(on,label){return '<span class="cbx"><i class="cb'+(on&&!BLANKF?' on':'')+'"></i>'+esc(label)+'</span>'}
 function B(v,w){v=v==null?'':String(v).trim();if(BLANKF&&(/صفر/.test(v)||v==='—'))v='';return v?'<b class="fv"><bdi>'+esc(v)+'</bdi></b>':'<span class="blank"'+(w?' style="min-width:'+w+'mm"':'')+'></span>'}
+function prNo(n){return S.showNo===false?'':n}
+function prDate(d){return S.showDate===false?'':d}
 function BN(v,w){v=v==null?'':String(v).trim();if(BLANKF&&/^[−—\-0.,\s]+$/.test(v))v='';return v?'<b class="fv num">'+esc(v)+'</b>':'<span class="blank"'+(w?' style="min-width:'+w+'mm"':'')+'></span>'}
 const SEP='<span class="sep">|</span>';
 function trs(rows){return rows.map(r=>'<tr><th>'+r[0]+'</th><td>'+r[1]+'</td></tr>').join('')}
@@ -5182,7 +5189,7 @@ function bodyContract(){
   let h='<div class="ctT">'+
    '<div class="ttl"><h2>'+KIND_CT[k].t+'</h2><div>'+KIND_CT[k].e+'</div></div>'+
    '<table class="ctab" style="margin-top:2.4mm">'+trs([
-     ['رقم العقد / التاريخ','رقم: '+BN(S.nums.contract,30)+SEP+'التاريخ: '+BN(fmtDate(S.date),22)],
+     ['رقم العقد / التاريخ','رقم: '+BN(prNo(S.nums.contract),30)+SEP+'التاريخ: '+BN(prDate(fmtDate(S.date)),22)],
      ['مكان تحرير العقد',B(S.ct.place,40)]])+'</table>'+
    h3('أولاً: أطراف العقد','Parties')+
    '<table class="ctab">'+trs([
@@ -5222,7 +5229,7 @@ function bodyContract(){
     '<p class="lead">أقر الطرفان بأنهما قرآ العقد وفهما مضمونه ووافقا على أحكامه، ويعد سند الاستلام الصادر عند التسليم جزءاً لا يتجزأ منه.</p>'+
     '<table class="ctab ctsig" style="margin-top:2mm"><tr><th>الطرف الأول – البائع</th><td>'+B(co.nameAr||co.nameEn)+'</td><th>الطرف الثاني – المشتري</th><td>'+B(cl.name,40)+'</td></tr>'+
     '<tr><th>اسم ممثل البائع</th><td>'+B(S.ct.rep||S.dl.by,35)+'</td><th>الرقم المدني / السجل</th><td>'+BN(idv,35)+'</td></tr>'+
-    '<tr><th>تاريخ التوقيع</th><td>'+BN(fmtDate(S.date),22)+'</td><th>تاريخ التوقيع</th><td>'+B('',22)+'</td></tr></table>'+
+    '<tr><th>تاريخ التوقيع</th><td>'+BN(prDate(fmtDate(S.date)),22)+'</td><th>تاريخ التوقيع</th><td>'+B('',22)+'</td></tr></table>'+
     sigs([{k:'sigFirst',sign:1,stamp:1},{k:'sigSecond',cust:1}],true)+'</div>';
   h+='</div>';
   return h;
@@ -5267,7 +5274,7 @@ function bodyLetter(){
   const to=lt.to||'',suf=!to||/^إلى من/.test(to)?'':(/^(الأفاضل|السادة)/.test(to)?'المحترمون':'المحترم');
   const paras=String(lt.text||ltDefault()).split('\n').map(x=>x.trim()).filter(Boolean);
   return '<div class="trL">'+
-    '<div class="trRef"><span>الرقم: '+BN(S.nums.letter,24)+'</span><span>التاريخ: '+BN(fmtDate(S.date),16)+'</span></div>'+
+    '<div class="trRef"><span>الرقم: '+BN(prNo(S.nums.letter),24)+'</span><span>التاريخ: '+BN(prDate(fmtDate(S.date)),16)+'</span></div>'+
     '<div class="trTo"><div class="l1"><span>'+B(to,50)+'</span><span>'+suf+'</span></div>'+(lt.org?'<div>'+B(lt.org)+'</div>':'')+'<div>تحية طيبة وبعد،،،</div></div>'+
     '<h2 class="trSub">الموضوع / '+(lt.subject?'<bdi>'+esc(lt.subject)+'</bdi>':'<span class="blank" style="min-width:40mm"></span>')+'</h2>'+
     (paras.length?paras.map((x,i)=>'<p class="trP"><bdi>'+esc(x)+'</bdi></p>'+(i===0&&lt.table?vehTable():'')).join(''):(lt.table?vehTable():'')+'<p class="trP">&nbsp;</p>')+
@@ -5338,7 +5345,7 @@ function bodyTransfer(){
     ?'الشركة / <b>'+B(cl.name,50)+'</b> والمسجلة لدى أمانة السجل التجاري برقم <b>'+BN(cl.cr,20)+'</b>'
     :'الفاضل / <b>'+B(cl.name,50)+'</b> حامل البطاقة الشخصية رقم <b>'+BN(cl.idNo,20)+'</b>';
   return '<div class="trL">'+
-    '<div class="trRef"><span>الرقم: '+BN(S.nums.transfer,24)+'</span><span>التاريخ: '+BN(fmtDate(S.date),16)+'</span></div>'+
+    '<div class="trRef"><span>الرقم: '+BN(prNo(S.nums.transfer),24)+'</span><span>التاريخ: '+BN(prDate(fmtDate(S.date)),16)+'</span></div>'+
     '<div class="trTo"><div class="l1"><span>'+B(tr.to,50)+'</span><span>المحترم</span></div><div>'+B(tr.org,40)+'</div><div>تحية طيبة وبعد،،،</div></div>'+
     '<h2 class="trSub">الموضوع / طلب نقل '+(truck?'شاحنة':trl?'مقطورة':'مركبة')+'</h2>'+
     '<p class="trP">بالإشارة إلى الموضوع أعلاه، نحن / <b>'+B(legal,40)+'</b> والمسجلين لدى أمانة السجل التجاري برقم <b>'+BN(co.cr,14)+'</b>، '+
@@ -5436,7 +5443,8 @@ function qrText(){
   return L.join('\n');
 }
 function qrSyncUI(){const on=S.qrOn!==false;const a=document.getElementById('qrOn'),t=document.getElementById('qrTop');if(a)a.checked=on;if(t)t.checked=on;
-  document.querySelectorAll('input[name=qrPick]').forEach(r=>r.checked=(r.value==='1')===on);document.querySelectorAll('input[name=qrShape]').forEach(r=>r.checked=r.value===qrShapeOf())}
+  document.querySelectorAll('input[name=qrPick]').forEach(r=>r.checked=(r.value==='1')===on);
+  document.querySelectorAll('input[data-show]').forEach(c=>c.checked=(c.dataset.show==='no'?S.showNo:S.showDate)!==false);document.querySelectorAll('input[name=qrShape]').forEach(r=>r.checked=r.value===qrShapeOf())}
 document.getElementById('qrTop').addEventListener('change',e=>{S.qrOn=e.target.checked;qrSyncUI();render();save();toast(S.qrOn?'المستند ينطبع مع رمز QR':'المستند ينطبع بدون رمز QR، ونسخة Drive تنحفظ عادي')});
 function qrShapeOf(){const v=S.qrShape;return v==='rounded'||v==='dots'?v:'square'}
 // draws the code itself so the modules and the three corner eyes can be square, rounded or round; quiet zone is the white box around it
@@ -5741,6 +5749,7 @@ ed.addEventListener('input',e=>{
   else if(el.name==='seller'){sellerStore();S.seller=el.value;S.company=S.sellers[el.value];sellerLoad();fillEditor()}
   else if(el.id==='qrOn'){S.qrOn=el.checked;qrSyncUI()}
   else if(el.name==='qrShape'){S.qrShape=el.value;S.company.qrShape=el.value}
+  else if(el.dataset&&el.dataset.show){if(el.dataset.show==='no')S.showNo=el.checked;else S.showDate=el.checked;qrSyncUI()}
   else if(el.name==='qrPick'){S.qrOn=el.value==='1';qrSyncUI()}
   else if(el.id==='shareText'){shareEdited=true;updateShareLinks();return}
   else if(el.name==='ctype'){S.client.type=el.value;syncVisibility()}
