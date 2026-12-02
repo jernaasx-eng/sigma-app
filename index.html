@@ -6353,8 +6353,8 @@ function tgPaint(){
   document.getElementById('tgOff').hidden=TG.on;document.getElementById('tgOnBox').hidden=!TG.on;
   if(TG.on){const n=Object.keys(TG.linked||{}).filter(k=>k!=='owner').length;
     document.getElementById('tgInfo').innerHTML='البوت شغال: <a href="https://t.me/'+esc(TG.bot)+'" target="_blank" rel="noopener" dir="ltr">@'+esc(TG.bot)+'</a> · موظفين مربوطين: '+n+(TG.linked.owner?' · حسابك مربوط ✓':' · حسابك مب مربوط، اربطه عشان توصلك التنبيهات')+
-      (TG.hook&&TG.hook.err&&TG.hook.pending>2?'<br><span class="err">البوت يواجه مشكلة في استلام الرسائل. جرّب «وضع الفحص كل دقيقة».</span>':'');
-    document.getElementById('tgMode').textContent=TG.mode==='poll'?'الرجوع للرد الفوري':'وضع الفحص كل دقيقة';}
+      (TG.mode==='poll'?'<br>البوت يفحص الرسائل كل دقيقة، ولما تبدأ محادثة يرد خلال ثواني.':TG.hook&&TG.hook.err?'<br><span class="err">البوت ما يستلم الرسائل في الوضع الفوري. اضغط «التحويل لوضع الفحص».</span>':'');
+    document.getElementById('tgMode').textContent=TG.mode==='poll'?'تجربة الرد الفوري':'⚠ التحويل لوضع الفحص (مستحسن)';}
 }
 async function tgLoad(){try{const j=await gas({action:'tg_status'});TG={on:j.on,bot:j.bot,mode:j.mode,linked:j.linked||{},hook:j.hook}}catch(e){TG={on:false,bot:'',mode:'',linked:{},old:/action/.test(String(e&&e.message))}}
   tgPaint();if(TG.old)tgSay('جسر Drive يحتاج تحديثاً للإصدار 7 لتشغيل البوت.',true)}
@@ -6369,7 +6369,7 @@ function tgLinkHtml(link,who){
   const msg='رابط ربط حسابك ببوت مستندات سيجما'+(who?' ('+who+')':'')+':\n'+link+'\nافتحه من جوالك وتيليجرام بيفتح، ثم اضغط «ابدأ / Start». الرابط يشتغل مرة وحدة خلال 7 أيام.';
   return '<input dir="ltr" readonly value="'+esc(link)+'" style="flex:1"><button class="btn sm" type="button" data-copy="'+esc(link)+'">نسخ</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(msg)+'">إرسال واتساب</a><a class="btn sm" target="_blank" rel="noopener" href="'+esc(link)+'">فتح</a>';
 }
-document.getElementById('tgOn').addEventListener('click',()=>tgSetup('hook'));
+document.getElementById('tgOn').addEventListener('click',()=>tgSetup('poll'));
 document.getElementById('tgMode').addEventListener('click',()=>{const tok=document.getElementById('tgToken');tgSetupMode(TG.mode==='poll'?'hook':'poll')});
 async function tgSetupMode(mode){tgSay('جارٍ التبديل...');try{await gas({action:'tg_setup',botToken:'',mode,execUrl:gasUrl()});await tgLoad();tgSay('✓ تم')}catch(e){tgSay('تعذّر التبديل: '+(e&&e.message||''),true)}}
 document.getElementById('tgStop').addEventListener('click',()=>ask('إيقاف البوت؟ الموظفين ما بيقدرون يطلبون منه لين تشغّله من جديد بتوكن.',async()=>{try{await gas({action:'tg_off'});await tgLoad();usRender();tgSay('تم إيقاف البوت.')}catch(e){tgSay('تعذّر الإيقاف',true)}}));
