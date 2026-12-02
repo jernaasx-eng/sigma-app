@@ -2803,7 +2803,8 @@ input:disabled{opacity:.65}
 .viewbar button{font:inherit;font-size:.92rem;font-weight:600;padding:9px 16px;border:0;background:none;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;gap:6px;align-items:center}
 .viewbar button[aria-selected=true]{color:var(--fg);border-bottom-color:var(--ui-accent)}
 .viewbar .count{font-size:.72rem;background:var(--danger);color:#fff;border-radius:99px;padding:1px 7px;font-weight:600}
-.app[data-view=log] .docs-only,.app[data-view=inv] .docs-only,.app[data-view=users] .docs-only{display:none!important}
+.app[data-view=log] .docs-only,.app[data-view=inv] .docs-only,.app[data-view=users] .docs-only,.app[data-view=reqs] .docs-only{display:none!important}
+.app:not([data-view=reqs]) #reqsView{display:none}
 .app:not([data-view=log]) #logView,.app:not([data-view=inv]) #invView,.app:not([data-view=users]) #usersView{display:none}
 .qrchip{display:inline-flex;align-items:center;gap:6px;font-size:.84rem;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:0 10px;min-height:36px;background:var(--panel);cursor:pointer;white-space:nowrap}
 .qrchip input{width:auto;margin:0;accent-color:var(--ui-accent)}
@@ -2813,6 +2814,22 @@ body.wiz #wzDocSlot .blankbar{grid-column:1/-1}
 .blankbar small{color:var(--muted);font-size:.8rem}
 .showpick{display:flex;flex-wrap:wrap;gap:4px 18px}
 .headrow:not(:has(>.meta)){grid-template-columns:minmax(0,1fr)}
+#reqsView .toolbar .f{flex:0 0 auto}#rqFilter{width:auto}
+.rq-list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.rq-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);display:grid;gap:6px}
+.rq-card.st-new{border-color:var(--ui-accent);box-shadow:inset 3px 0 0 var(--ui-accent)}
+.rq-card.st-done,.rq-card.st-rejected{opacity:.75}
+.rq-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.rq-st{font-size:.78rem;border:1px solid var(--line);border-radius:999px;padding:1px 9px;white-space:nowrap}
+.rq-notes p{margin:0 0 2px;white-space:pre-wrap}
+.rq-thumbs{display:flex;flex-wrap:wrap;gap:6px}
+.rq-th{font:inherit;font-size:.8rem;border:1px dashed var(--line);background:none;border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--fg)}
+.rq-img{width:96px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.tg-steps{margin:4px 0 8px;padding-inline-start:20px}
+.tg-link{margin-top:6px}
+.tg-ok{color:var(--ok,#1a7f37);font-size:.85rem}
+#rqBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#rqBar[hidden]{display:none}
 .qrpick{display:grid;gap:4px;margin-bottom:10px}
 .qrpick .hint{margin:0}
 .whochip{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--panel)}
@@ -3159,8 +3176,13 @@ table.ctab.grid3 thead th{background:var(--solid);color:var(--on-acc);text-align
     <button type="button" role="tab" id="tab-log" data-view="log" aria-selected="false">سجل المبيعات <span class="count" id="lateCount" hidden></span></button>
     <button type="button" role="tab" id="tab-inv" data-view="inv" aria-selected="false">المخزون <span class="count" id="expCount" hidden></span></button>
     <button type="button" role="tab" id="tab-users" data-view="users" aria-selected="false" hidden>المستخدمون والصلاحيات</button>
+    <button type="button" role="tab" id="tab-reqs" data-view="reqs" aria-selected="false" hidden>طلبات الموظفين <span class="count" id="rqCount" hidden></span></button>
   </nav>
 
+  <div id="rqBar" class="banner docs-only" hidden>
+    <span id="rqBarT"></span>
+    <span class="ai-row"><button id="rqSend" class="btn primary sm" type="button">✅ اعتماد وإرسال عبر تيليجرام</button><button id="rqDetach" class="btn sm" type="button">فصل عن الطلب</button></span>
+  </div>
   <div id="overdueBar" class="banner warn docs-only" hidden>
     <span id="overdueText"></span>
     <button class="btn sm" type="button" data-goview="log">عرض السجل</button>
@@ -3193,6 +3215,13 @@ table.ctab.grid3 thead th{background:var(--solid);color:var(--on-acc);text-align
     <p class="hint">«المحصّل» = الدفعات المسجّلة في سندات القبض + مبلغ سند القبض المفتوح حالياً للصفقة. تُحفظ كل صفقة في السجل تلقائياً عند كتابة اسم العميل أو بيانات المركبة.</p>
   </section>
 
+  <section id="reqsView" class="panel" aria-label="طلبات الموظفين">
+    <div class="alertline"><h2>طلبات الموظفين من تيليجرام</h2><span class="ai-status" id="rqStatus" role="status"></span></div>
+    <p class="hint">الموظف يرسل للبوت نوع المستند وصور البطاقة والملكية والتفاصيل. اضغط «ابدأ المستند»: البرنامج يفتح صفقة جديدة ويحط الصور في التعبئة التلقائية. بعد ما تراجع المستند، اضغط «اعتماد وإرسال» ويوصل الموظف في تيليجرام.</p>
+    <div class="toolbar"><label class="f" style="min-width:auto">عرض <select id="rqFilter"><option value="open">الطلبات المفتوحة</option><option value="">كل الطلبات</option></select></label><button id="rqReload" class="btn sm" type="button">تحديث</button></div>
+    <div id="rqList" class="rq-list"></div>
+  </section>
+
   <section id="usersView" class="panel" aria-label="المستخدمون والصلاحيات">
     <div class="alertline"><h2>المستخدمون والصلاحيات</h2><span class="ai-status" id="usStatus" role="status"></span></div>
     <p class="hint">كل موظف يدخل باسم مستخدم ورمز خاص به. الصلاحيات يتحقق منها جسر Google Drive نفسه: ما لا يُسمح للموظف برؤيته (مثل تكلفة المركبات) لا يصل إلى جهازه أصلاً، وما لا يُسمح له بتعديله يُرفض.</p>
@@ -3200,6 +3229,20 @@ table.ctab.grid3 thead th{background:var(--solid);color:var(--on-acc);text-align
       <b>رابط دخول الموظفين</b>
       <p class="hint">أرسل هذا الرابط للموظف مرة واحدة. يفتحه على جواله أو جهازه ثم يدخل باسمه ورمزه. الرابط وحده لا يعطي أي بيانات بدون اسم ورمز صحيحين.</p>
       <div class="ai-row"><input id="usJoin" dir="ltr" readonly style="flex:1"><button id="usJoinCopy" class="btn sm" type="button">نسخ</button><a id="usJoinWa" class="btn sm" target="_blank" rel="noopener">إرسال واتساب</a></div>
+    </div>
+    <div class="drivebox" id="tgBox">
+      <b>بوت تيليجرام للموظفين</b>
+      <div id="tgOff">
+        <p class="hint">الموظف يطلب من البوت نسخة مستند من صفقاته، أو يطلب مستند جديد يمر عليك للاعتماد.</p>
+        <ol class="hint tg-steps"><li>افتح تيليجرام وابحث عن <b dir="ltr">@BotFather</b> (عليه علامة التوثيق الزرقاء).</li><li>أرسل له <b dir="ltr">/newbot</b>، واكتب اسم البوت (مثلاً: مستندات سيجما) ثم اسم مستخدم ينتهي بـ <b dir="ltr">bot</b>.</li><li>انسخ التوكن اللي يرسله لك (يبدأ بأرقام ثم نقطتين) والصقه هنا. التوكن سري، ينحفظ في الجسر بس.</li></ol>
+        <div class="ai-row"><input id="tgToken" dir="ltr" placeholder="123456789:AA..." autocomplete="off" style="flex:1"><button id="tgOn" class="btn primary sm" type="button">تشغيل البوت</button></div>
+      </div>
+      <div id="tgOnBox" hidden>
+        <p class="hint" id="tgInfo"></p>
+        <div class="ai-row"><button id="tgMe" class="btn sm" type="button">🔗 ربط حسابي أنا (لتوصلني تنبيهات الطلبات)</button><button id="tgMode" class="btn sm" type="button"></button><button id="tgStop" class="btn sm" type="button">إيقاف البوت</button></div>
+        <div class="ai-row tg-link" id="tgMeLink" hidden></div>
+      </div>
+      <span class="ai-status" id="tgSay" role="status"></span>
     </div>
     <div id="usList" class="us-list"></div>
     <div class="ai-row"><button id="usAdd" class="btn" type="button">+ موظف جديد</button><button id="usSave" class="btn primary" type="button">حفظ التغييرات</button><button id="usReload" class="btn sm" type="button">تحديث</button></div>
@@ -4601,7 +4644,7 @@ function save(){if(BLANKF)return;clearTimeout(saveT);saveT=setTimeout(()=>{S.ts=
 
 /* ---------- deals ---------- */
 const DKEY='sigma-deals-v1';
-const DEAL_FIELDS=['client','veh','vehOn','items','discount','advance','rc','dl','payments','ref','date','due','time','nums','notes','bank','vatRate','currency','validUntil','cancelled','cancelWhy','pv','ct','trade','plan','seller','drive','numFor','tr','lt','pu','locked','csig','sp'];
+const DEAL_FIELDS=['client','veh','vehOn','items','discount','advance','rc','dl','payments','ref','date','due','time','nums','notes','bank','vatRate','currency','validUntil','cancelled','cancelWhy','pv','ct','trade','plan','seller','drive','numFor','tr','lt','pu','locked','csig','sp','reqFor','reqId','reqWho'];
 const IKEY='sigma-inventory-v1';
 function lsArr(k){try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return []}}
 const STORE={deals:lsArr(DKEY),inv:lsArr(IKEY)};
@@ -5637,7 +5680,7 @@ function fillEditor(){try{ed.querySelectorAll('input[name=tpl]').forEach(r=>r.ch
   document.getElementById('sellerSeg').innerHTML=Object.keys(S.sellers).map(id=>'<label><input type="radio" name="seller" value="'+esc(id)+'"'+(id===S.seller?' checked':'')+'>'+esc(sellerLabel(id))+'</label>').join('');
   document.getElementById('sellerDel').hidden=!(S.company&&S.company.custom);
   document.getElementById('sigmaReset').hidden=S.seller!=='sigma';lhUi();
-  qrSyncUI();
+  qrSyncUI();try{rqBar()}catch(e){}
   document.getElementById('trOn').checked=!!S.trade.on;
   ed.querySelectorAll('input[name=plan]').forEach(r=>r.checked=r.value===(S.plan.type||'none'));
   syncPlan();
@@ -6229,6 +6272,7 @@ function applyRole(){
   document.body.classList.toggle('no-edit',st&&!P.edit);document.body.classList.toggle('no-inv',st&&!P.inv);document.body.classList.toggle('no-set',st&&!P.settings);
   const chip=document.getElementById('whoChip');chip.hidden=!st;if(st)document.getElementById('whoName').textContent='👤 '+(me.name||'');
   document.getElementById('tab-users').hidden=st||!gasToken()||!gasUrl()||!isTop;
+  document.getElementById('tab-reqs').hidden=st||!gasToken()||!gasUrl()||!isTop;
   if(st){SM.on=!P.costs;SM.who=me.sp||'';SM.h='';document.body.classList.toggle('staff',SM.on);
     const ok=Array.isArray(P.docs)&&P.docs.length?P.docs:['quote'];
     document.querySelectorAll('.docbar input[name=doc]').forEach(r=>{const lb=r.closest('label');lb.hidden=!ok.includes(r.value)});
@@ -6267,18 +6311,19 @@ function usRender(){
       '<div class="us-perms"><b>المستندات المسموح بإصدارها</b>'+Object.keys(DOCS).filter(d=>d!=='transfer').map(d=>'<label><input type="checkbox" data-ud="'+d+'"'+((P.docs||[]).includes(d)?' checked':'')+'>'+esc(DOCS[d].ar)+'</label>').join('')+'</div>'+
       '<div class="us-perms ex"><b>صلاحيات إضافية</b>'+Object.keys(PERM_L).map(k=>'<label><input type="checkbox" data-up="'+k+'"'+(P[k]?' checked':'')+'>'+PERM_L[k]+'</label>').join('')+'</div>'+
       '<div class="us-foot"><span>'+(u.last?'آخر نشاط: '+new Date(u.last).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}):u.id?'لم يدخل بعد':'جديد — احفظ لإنشائه')+'</span><span class="ai-row">'+
-      '<label class="toggle"><input type="checkbox" data-uf="active"'+(u.active===false?'':' checked')+'> الحساب فعّال</label><button class="btn sm" type="button" data-udel="'+i+'">حذف</button></span></div></div>'}).join(''):'<p class="hint">لا يوجد موظفون بعد. اضغط «+ موظف جديد».</p>';
+      (TG.on&&u.id?(TG.linked[u.id]?'<span class="tg-ok">✓ مربوط بتيليجرام</span><button class="btn sm" type="button" data-utgx="'+i+'">إلغاء الربط</button>':'')+'<button class="btn sm" type="button" data-utg="'+i+'">'+(TG.linked[u.id]?'رابط جديد':'🔗 رابط تيليجرام')+'</button>':'')+
+      '<label class="toggle"><input type="checkbox" data-uf="active"'+(u.active===false?'':' checked')+'> الحساب فعّال</label><button class="btn sm" type="button" data-udel="'+i+'">حذف</button></span></div><div class="ai-row tg-link" data-utl="'+i+'" hidden></div></div>'}).join(''):'<p class="hint">لا يوجد موظفون بعد. اضغط «+ موظف جديد».</p>';
   const w=document.getElementById('actWho'),cur=w.value;w.innerHTML='<option value="">الكل</option><option value="owner">المالك</option>'+USERS.filter(u=>u.id).map(u=>'<option value="'+esc(u.id)+'">'+esc(u.name)+'</option>').join('');w.value=cur;
 }
 let ACT=[];
-const ACT_L={new:'إنشاء',edit:'تعديل',del:'حذف',login:'تسجيل دخول',fail:'دخول فاشل'},ACT_C={deals:'صفقة',inv:'مركبة',cfg:'إعدادات',auth:''};
+const ACT_L={new:'إنشاء',edit:'تعديل',del:'حذف',login:'تسجيل دخول',fail:'دخول فاشل',tg:'إرسال'},ACT_C={deals:'صفقة',inv:'مركبة',cfg:'إعدادات',auth:'',req:'طلب'};
 function actRender(){const w=document.getElementById('actWho').value,tb=document.querySelector('#actTable tbody');
   const L=ACT.filter(a=>!w||a.uid===w).slice(0,300);
   tb.innerHTML=L.length?L.map(a=>'<tr'+(a.act==='fail'||a.act==='del'?' class="late"':'')+'><td><bdi>'+new Date(a.t).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'})+'</bdi></td><td>'+esc(a.name||'—')+'</td><td>'+esc((ACT_L[a.act]||a.act)+(ACT_C[a.c]?' '+ACT_C[a.c]:''))+'</td><td>'+esc(a.label||'')+'</td></tr>').join(''):'<tr><td colspan="4" class="hint">لا يوجد نشاط مسجّل بعد.</td></tr>'}
 async function usLoad(){
   document.getElementById('usJoin').value=joinLink();document.getElementById('usJoinWa').href='https://wa.me/?text='+encodeURIComponent('رابط دخول منشئ الفواتير — سيجما للسيارات:\n'+joinLink()+'\nادخل باسم المستخدم والرمز اللي أعطيتك إياه.');
   usSay('جارٍ التحميل...');
-  try{const [a,b]=await Promise.all([gas({action:'users_get'}),gas({action:'activity_get',limit:600})]);USERS=a.users||[];ACT=b.list||[];usDirty=false;usRender();actRender();usSay('')}
+  try{const [a,b]=await Promise.all([gas({action:'users_get'}),gas({action:'activity_get',limit:600}),tgLoad()]);USERS=a.users||[];ACT=b.list||[];usDirty=false;usRender();actRender();usSay('')}
   catch(e){usSay(/action|forbidden/.test(String(e&&e.message))?'جسر Drive يحتاج تحديثاً للإصدار 6 لدعم المستخدمين.':'تعذّر التحميل: '+(e&&e.message||'تحقق من الاتصال'),true)}
 }
 document.getElementById('usList').addEventListener('input',e=>{const c=e.target.closest('[data-u]');if(!c)return;const u=USERS[+c.dataset.u];u.perms=u.perms||JSON.parse(JSON.stringify(DEF_PERMS));usDirty=true;const t=e.target;
@@ -6300,11 +6345,121 @@ document.getElementById('usReload').addEventListener('click',usLoad);
 document.getElementById('actWho').addEventListener('change',actRender);
 document.getElementById('usJoinCopy').addEventListener('click',()=>{const i=document.getElementById('usJoin');i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')}usSay('نُسخ الرابط.')});
 document.getElementById('tab-users').addEventListener('click',()=>setTimeout(usLoad,50));
+
+// ===== Telegram bot for staff: setup, links, requests and approval =====
+let TG={on:false,bot:'',mode:'',linked:{}},REQS=[];
+const tgSay=(t,err)=>{const el=document.getElementById('tgSay');el.textContent=t||'';el.className='ai-status'+(err?' err':'')};
+function tgPaint(){
+  document.getElementById('tgOff').hidden=TG.on;document.getElementById('tgOnBox').hidden=!TG.on;
+  if(TG.on){const n=Object.keys(TG.linked||{}).filter(k=>k!=='owner').length;
+    document.getElementById('tgInfo').innerHTML='البوت شغال: <a href="https://t.me/'+esc(TG.bot)+'" target="_blank" rel="noopener" dir="ltr">@'+esc(TG.bot)+'</a> · موظفين مربوطين: '+n+(TG.linked.owner?' · حسابك مربوط ✓':' · حسابك مب مربوط، اربطه عشان توصلك التنبيهات')+
+      (TG.hook&&TG.hook.err&&TG.hook.pending>2?'<br><span class="err">البوت يواجه مشكلة في استلام الرسائل. جرّب «وضع الفحص كل دقيقة».</span>':'');
+    document.getElementById('tgMode').textContent=TG.mode==='poll'?'الرجوع للرد الفوري':'وضع الفحص كل دقيقة';}
+}
+async function tgLoad(){try{const j=await gas({action:'tg_status'});TG={on:j.on,bot:j.bot,mode:j.mode,linked:j.linked||{},hook:j.hook}}catch(e){TG={on:false,bot:'',mode:'',linked:{},old:/action/.test(String(e&&e.message))}}
+  tgPaint();if(TG.old)tgSay('جسر Drive يحتاج تحديثاً للإصدار 7 لتشغيل البوت.',true)}
+async function tgSetup(mode){
+  const tok=document.getElementById('tgToken').value.trim();
+  if(!TG.on&&!/^\d+:[\w-]{30,}$/.test(tok)){tgSay('التوكن غير صحيح. انسخه كامل من BotFather.',true);return}
+  tgSay('جارٍ تشغيل البوت...');
+  try{const j=await gas({action:'tg_setup',botToken:TG.on?'':tok,mode,execUrl:gasUrl()});document.getElementById('tgToken').value='';tgSay('✓ البوت شغال @'+j.bot);await tgLoad();usRender()}
+  catch(e){const m=String(e&&e.message);tgSay(m==='bad-token'?'التوكن غير صحيح.':m==='telegram'?'تيليجرام رفض التوكن. تأكد إنك نسخته كامل.':m==='webhook'?'ما قدرت أربط البوت بالجسر. جرّب وضع الفحص كل دقيقة.':'تعذّر التشغيل: '+(m||'تحقق من الاتصال'),true)}
+}
+function tgLinkHtml(link,who){
+  const msg='رابط ربط حسابك ببوت مستندات سيجما'+(who?' ('+who+')':'')+':\n'+link+'\nافتحه من جوالك وتيليجرام بيفتح، ثم اضغط «ابدأ / Start». الرابط يشتغل مرة وحدة خلال 7 أيام.';
+  return '<input dir="ltr" readonly value="'+esc(link)+'" style="flex:1"><button class="btn sm" type="button" data-copy="'+esc(link)+'">نسخ</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(msg)+'">إرسال واتساب</a><a class="btn sm" target="_blank" rel="noopener" href="'+esc(link)+'">فتح</a>';
+}
+document.getElementById('tgOn').addEventListener('click',()=>tgSetup('hook'));
+document.getElementById('tgMode').addEventListener('click',()=>{const tok=document.getElementById('tgToken');tgSetupMode(TG.mode==='poll'?'hook':'poll')});
+async function tgSetupMode(mode){tgSay('جارٍ التبديل...');try{await gas({action:'tg_setup',botToken:'',mode,execUrl:gasUrl()});await tgLoad();tgSay('✓ تم')}catch(e){tgSay('تعذّر التبديل: '+(e&&e.message||''),true)}}
+document.getElementById('tgStop').addEventListener('click',()=>ask('إيقاف البوت؟ الموظفين ما بيقدرون يطلبون منه لين تشغّله من جديد بتوكن.',async()=>{try{await gas({action:'tg_off'});await tgLoad();usRender();tgSay('تم إيقاف البوت.')}catch(e){tgSay('تعذّر الإيقاف',true)}}));
+document.getElementById('tgMe').addEventListener('click',async()=>{const box=document.getElementById('tgMeLink');try{const j=await gas({action:'tg_code',uid:'owner'});box.innerHTML=tgLinkHtml(j.link,'');box.hidden=false}catch(e){tgSay('تعذّر إنشاء الرابط',true)}});
+document.getElementById('usersView').addEventListener('click',async e=>{
+  const cp=e.target.closest('[data-copy]');if(cp){try{await navigator.clipboard.writeText(cp.dataset.copy)}catch(x){}usSay('نُسخ الرابط.');return}
+  const b=e.target.closest('[data-utg]');if(b){const u=USERS[+b.dataset.utg],box=document.querySelector('[data-utl="'+b.dataset.utg+'"]');
+    try{const j=await gas({action:'tg_code',uid:u.id});box.innerHTML=tgLinkHtml(j.link,u.name);box.hidden=false}catch(x){usSay('تعذّر إنشاء رابط تيليجرام: '+(x&&x.message||''),true)}return}
+  const x=e.target.closest('[data-utgx]');if(x){const u=USERS[+x.dataset.utgx];ask('إلغاء ربط '+u.name+' بالبوت؟',async()=>{try{await gas({action:'tg_unlink',uid:u.id});await tgLoad();usRender()}catch(y){}})}
+});
+
+const RQ_ST={new:'جديد',work:'قيد التجهيز',done:'أُرسل',rejected:'مرفوض'};
+const rqSay=(t,err)=>{const el=document.getElementById('rqStatus');el.textContent=t||'';el.className='ai-status'+(err?' err':'')};
+function rqCount(){const n=REQS.filter(r=>r.status==='new').length,c=document.getElementById('rqCount');c.textContent=n;c.hidden=!n}
+async function rqLoad(quiet){
+  if(document.getElementById('tab-reqs').hidden)return;
+  if(!quiet)rqSay('جارٍ التحميل...');
+  try{const j=await gas({action:'req_list',limit:80});REQS=j.list||[];rqRender();rqCount();rqSay('')}
+  catch(e){if(!quiet)rqSay(/action|forbidden/.test(String(e&&e.message))?'جسر Drive يحتاج تحديثاً للإصدار 7.':'تعذّر التحميل: '+(e&&e.message||'تحقق من الاتصال'),true)}
+}
+function rqRender(){
+  const f=document.getElementById('rqFilter').value,L=REQS.filter(r=>!f||r.status==='new'||r.status==='work');
+  document.getElementById('rqList').innerHTML=L.length?L.map(r=>'<div class="rq-card st-'+r.status+'" data-rq="'+esc(r.id)+'"><div class="rq-head"><b>'+esc(r.id)+' · '+esc((DOCS[r.doc]||{}).ar||r.doc)+'</b><span class="rq-st">'+(RQ_ST[r.status]||r.status)+'</span></div>'+
+    '<div class="hint">من '+esc(r.name)+' · <bdi>'+new Date(r.t).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'})+'</bdi>'+(r.no?' · '+esc(r.no):'')+'</div>'+
+    ((r.notes||[]).length?'<div class="rq-notes">'+r.notes.map(n=>'<p dir="auto">'+esc(n)+'</p>').join('')+'</div>':'')+
+    (r.why?'<p class="hint err">سبب الرفض: '+esc(r.why)+'</p>':'')+
+    '<div class="rq-thumbs">'+(r.photos||[]).map((p,i)=>'<button type="button" class="rq-th" data-rqp="'+i+'">'+(p.pdf?'PDF '+(i+1):'📷 '+(i+1))+'</button>').join('')+'</div>'+
+    (r.status==='new'||r.status==='work'?'<div class="ai-row"><button class="btn primary sm" type="button" data-rqgo>ابدأ المستند</button><button class="btn sm" type="button" data-rqno>رفض</button></div><div class="ai-row rq-why" hidden><input placeholder="سبب الرفض (يوصل للموظف)" style="flex:1"><button class="btn sm" type="button" data-rqnook>إرسال الرفض</button></div>':'')+
+    '</div>').join(''):'<p class="hint">ما فيه طلبات'+(f?' مفتوحة':'')+'.</p>';
+}
+async function rqFile(r,i){const j=await gas({action:'req_photo',id:r.id,i});const bin=atob(j.data),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
+  return new File([u],r.id+'-'+(i+1)+((j.type||'').includes('pdf')?'.pdf':'.jpg'),{type:j.type||'image/jpeg'})}
+document.getElementById('rqReload').addEventListener('click',()=>rqLoad());
+document.getElementById('rqFilter').addEventListener('change',rqRender);
+document.getElementById('tab-reqs').addEventListener('click',()=>setTimeout(()=>rqLoad(),50));
+document.getElementById('rqList').addEventListener('click',async e=>{
+  const card=e.target.closest('[data-rq]');if(!card)return;const r=REQS.find(x=>x.id===card.dataset.rq);if(!r)return;
+  const th=e.target.closest('[data-rqp]');if(th){th.disabled=true;try{const f=await rqFile(r,+th.dataset.rqp);const url=URL.createObjectURL(f);
+      if(f.type.includes('pdf'))window.open(url,'_blank');else{th.outerHTML='<a href="'+url+'" target="_blank" rel="noopener"><img class="rq-img" src="'+url+'" alt=""></a>'}}catch(x){th.disabled=false;rqSay('تعذّر تحميل المرفق',true)}return}
+  if(e.target.closest('[data-rqno]')){card.querySelector('.rq-why').hidden=false;card.querySelector('.rq-why input').focus();return}
+  if(e.target.closest('[data-rqnook]')){const why=card.querySelector('.rq-why input').value.trim();try{await gas({action:'req_reject',id:r.id,why});rqSay('أُرسل الرفض للموظف.');rqLoad(true)}catch(x){rqSay('تعذّر الإرسال',true)}return}
+  if(e.target.closest('[data-rqgo]'))rqStart(r);
+});
+async function rqStart(r){
+  const go=async()=>{
+    newSaleReset();S.reqFor=r.uid;S.reqId=r.id;S.reqWho=r.name;if(r.sp)S.sp=r.sp;
+    const rb=document.getElementById('doc-'+r.doc);if(rb){rb.checked=true;S.doc=r.doc}
+    fillEditor();document.getElementById('docNo').value=S.nums[S.doc]||'';syncVisibility();render();save();setView('docs');
+    gas({action:'req_take',id:r.id}).catch(()=>{});
+    // the employee's photos and notes go into auto-fill, ready to read
+    try{document.getElementById('aiClear').click()}catch(x){}
+    document.getElementById('aiText').value=(r.notes||[]).join('\n');
+    if(wzOn)wzGo('client');
+    setStatus('جارٍ تحميل مرفقات الطلب '+r.id+'...');
+    const files=[];for(let i=0;i<(r.photos||[]).length;i++){try{files.push(await rqFile(r,i))}catch(x){}}
+    if(files.length)addFiles(files);
+    const box=document.getElementById('aiBox');if(box)box.open=true;
+    setStatus(files.length?'مرفقات الطلب '+r.id+' جاهزة في التعبئة التلقائية. اضغط «قراءة» ثم راجع البيانات.':'الطلب '+r.id+' مفتوح. أكمل البيانات.');
+    rqBar();
+  };
+  const empty=!S.dealId&&!S.client.name&&!S.veh.make&&!S.veh.vin;
+  if(empty)go();else ask('بتنحفظ الصفقة الحالية في السجل، وتبدأ صفقة جديدة لطلب '+r.id+' من '+r.name+'.',go);
+}
+function rqBar(){const b=document.getElementById('rqBar'),on=!!S.reqId&&!document.getElementById('tab-reqs').hidden;b.hidden=!on;
+  if(on)document.getElementById('rqBarT').textContent='📨 هذا المستند لطلب '+S.reqId+' من '+(S.reqWho||'موظف')+'. بعد ما تراجعه، اعتمده ويوصله في تيليجرام.'}
+document.getElementById('rqDetach').addEventListener('click',()=>{S.reqId='';S.reqWho='';S.reqFor='';save();rqBar()});
+document.getElementById('rqSend').addEventListener('click',()=>{
+  const m=wzMissing();
+  const run=async()=>{const b=document.getElementById('rqSend');b.disabled=true;setStatus('جارٍ حفظ المستند في Drive وإرساله...');
+    try{
+      if(!driveBackend())throw {message:'البرنامج غير مربوط بـ Google Drive'};
+      issueDoc('send');
+      if(!isLocked())throw {message:'أكمل اسم العميل أو بيانات المركبة أولاً'};
+      await ensureDriveLink();let rec=driveRec();
+      if(!rec||!rec.pdf){await autoDrive();rec=driveRec()}
+      if(!rec||!rec.pdfId)throw {message:'ما انحفظت نسخة PDF في Drive'};
+      await gas({action:'req_done',id:S.reqId,pdfId:rec.pdfId,no:S.nums[S.doc],name:(S.nums[S.doc]||'document')+'.pdf',dealId:S.dealId});
+      const who=S.reqWho,id=S.reqId;S.reqId='';S.reqWho='';storeDeal(false);save();rqBar();
+      toast('✓ أُرسل '+DOCS[S.doc].ar+' '+S.nums[S.doc]+' إلى '+who+' في تيليجرام');setStatus('');rqLoad(true);
+    }catch(e){setStatus('ما تم الإرسال: '+(e&&e.message==='send'?'تيليجرام رفض الإرسال':e&&e.message||'تحقق من الاتصال'),true)}
+    finally{b.disabled=false}};
+  if(m.length)ask('المستند ناقص: '+m.map(x=>x[1]).join('، ')+'. تعتمده وترسله كذا؟',run);
+  else ask('اعتماد '+DOCS[S.doc].ar+' وإرساله إلى '+(S.reqWho||'الموظف')+'؟ بعد الاعتماد يتقفل المستند مثل أي مستند مطبوع.',run);
+});
+setTimeout(()=>{rqBar();rqLoad(true)},2500);setInterval(()=>{if(!document.hidden)rqLoad(true)},5*60*1000);
 function newSaleReset(){
   const d=demo();
   if(S.client.name||S.veh.make||S.veh.vin)storeDeal(false);
   const next={};for(const k of Object.keys(S.nums))next[k]=bump(maxNo(k));
-  S.dealId='';S.payments=[];S.numFor=null;S.csig='';S.sp=SM.on?SM.who:'';
+  S.dealId='';S.payments=[];S.numFor=null;S.csig='';S.sp=SM.on?SM.who:'';S.reqFor='';S.reqId='';S.reqWho='';
   S.client={type:'individual',name:'',nameEn:'',cr:'',idNo:'',address:'',vat:'',phone:''};S.clFor={};
   S.veh=emptyVeh(S.veh.kind);applyKindDefaults();
   S.items=[{d:'',q:1,p:0}];S.discount=0;S.advance=0;S.ref='';
